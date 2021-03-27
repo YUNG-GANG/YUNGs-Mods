@@ -13,13 +13,18 @@ import net.minecraft.world.gen.feature.template.StructureProcessor;
 import net.minecraft.world.gen.feature.template.Template;
 
 import javax.annotation.Nullable;
+import javax.annotation.ParametersAreNonnullByDefault;
 
+/**
+ * Processor for replacing cyan concrete with air or stone bricks.
+ * Intended to give walls and other pieces a ruined appearance that blends in with caves.
+ */
 @MethodsReturnNonnullByDefault
 public class AirProcessor extends StructureProcessor {
     public static final AirProcessor INSTANCE = new AirProcessor();
     public static final Codec<AirProcessor> CODEC = Codec.unit(() -> INSTANCE);
 
-    @Nullable
+    @ParametersAreNonnullByDefault
     @Override
     public Template.BlockInfo process(IWorldReader worldReader, BlockPos jigsawPiecePos, BlockPos jigsawPieceBottomCenterPos, Template.BlockInfo blockInfoLocal, Template.BlockInfo blockInfoGlobal, PlacementSettings structurePlacementData, @Nullable Template template) {
         if (blockInfoGlobal.state.isIn(Blocks.CYAN_CONCRETE)) {
