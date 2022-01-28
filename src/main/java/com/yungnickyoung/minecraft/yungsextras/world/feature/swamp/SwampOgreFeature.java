@@ -31,7 +31,7 @@ public class SwampOgreFeature extends AbstractSwampFeature<StructurePathConfig> 
         BlockPos surfacePos = mutable.immutable();
         BlockPos cornerPos = surfacePos.offset(-2, 0, -2);
 
-        // Obelisk can only extend max 3 down
+        // Can only extend max 3 down
         mutable.set(cornerPos);
         if (level.isEmptyBlock(mutable)) return false;
 
@@ -44,7 +44,7 @@ public class SwampOgreFeature extends AbstractSwampFeature<StructurePathConfig> 
         mutable.set(cornerPos).move(Direction.SOUTH, 3).move(Direction.EAST, 3);
         if (level.isEmptyBlock(mutable)) return false;
 
-        // Generate the obelisk
+        // Generate
         ResourceLocation templateResource = new ResourceLocation(YungsExtras.MOD_ID, context.config().path);
         StructureTemplate template = this.createTemplate(templateResource, level, rand, surfacePos);
         return template != null;
