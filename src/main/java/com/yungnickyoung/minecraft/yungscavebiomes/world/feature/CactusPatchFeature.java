@@ -22,7 +22,13 @@ public class CactusPatchFeature extends Feature<NoneFeatureConfiguration> {
         BlockPos pos = context.origin();
         Random random = context.random();
 
-        for (int j = 0; j < 24; j++) {
+        int maxCacti = 3;
+
+        for (int j = 0; j < 16; j++) {
+            if (maxCacti <= 0) {
+                return true;
+            }
+
             // Triangle 5x3x5 spread
             BlockPos local = pos.offset(
                     random.nextInt(6) - random.nextInt(6),
@@ -42,7 +48,8 @@ public class CactusPatchFeature extends Feature<NoneFeatureConfiguration> {
 
             level.setBlock(local.below(), YCBModBlocks.ANCIENT_SAND.defaultBlockState(), 3);
 
-            // Cactus patch
+            // Attempt to place cactus
+            boolean placedCactus = false;
             for (int i = 0; i < random.nextInt(3); i++) {
                 if (!level.getBlockState(local.above(i)).isAir()) {
                     break;
@@ -65,6 +72,11 @@ public class CactusPatchFeature extends Feature<NoneFeatureConfiguration> {
                 }
 
                 level.setBlock(local.above(i), Blocks.CACTUS.defaultBlockState(), 3);
+                placedCactus = true;
+            }
+
+            if (placedCactus) {
+                maxCacti--;
             }
         }
 
