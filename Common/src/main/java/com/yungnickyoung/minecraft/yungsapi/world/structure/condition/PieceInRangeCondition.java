@@ -6,13 +6,14 @@ import com.yungnickyoung.minecraft.yungsapi.YungsApiCommon;
 import com.yungnickyoung.minecraft.yungsapi.mixin.accessor.SinglePoolElementAccessor;
 import com.yungnickyoung.minecraft.yungsapi.world.structure.context.StructureContext;
 import com.yungnickyoung.minecraft.yungsapi.world.structure.jigsaw.PieceEntry;
-import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.pools.SinglePoolElement;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -21,9 +22,11 @@ import java.util.List;
  * Note that "yungsapi:*" is an acceptable entry for matching any piece.
  */
 public class PieceInRangeCondition extends StructureCondition {
+    private static final ResourceLocation ALL = new ResourceLocation(YungsApiCommon.MOD_ID, "all");
+
     public static final Codec<PieceInRangeCondition> CODEC = RecordCodecBuilder.create((builder) -> builder
             .group(
-                    ResourceLocation.CODEC.listOf().fieldOf("pieces").forGetter(conditon -> conditon.matchPieces),
+                    ResourceLocation.CODEC.listOf().optionalFieldOf("pieces", new ArrayList<>()).forGetter(conditon -> conditon.matchPieces),
                     Codec.INT.optionalFieldOf("above_range", 0).forGetter(conditon -> conditon.aboveRange),
                     Codec.INT.optionalFieldOf("horizontal_range", 0).forGetter(conditon -> conditon.horizontalRange),
                     Codec.INT.optionalFieldOf("below_range", 0).forGetter(conditon -> conditon.belowRange))
@@ -40,6 +43,9 @@ public class PieceInRangeCondition extends StructureCondition {
         this.aboveRange = aboveRange;
         this.horizontalRange = horizontalRange;
         this.belowRange = belowRange;
+        if (matchPieces.isEmpty()) {
+            matchPieces.add(ALL); // No pieces specified -> match all pieces
+        }
     }
 
     @Override
@@ -50,31 +56,43 @@ public class PieceInRangeCondition extends StructureCondition {
     @Override
     public boolean passes(StructureContext ctx) {
         // Extract args from context
-        BlockPos pos = ctx.pos();
         StructureTemplateManager templateManager = ctx.structureTemplateManager();
         List<PieceEntry> pieces = ctx.pieces();
+        PieceEntry pieceEntry = ctx.pieceEntry();
 
         // Abort if missing any args
-        if (pos == null) YungsApiCommon.LOGGER.error("Missing required field 'pos' for ConditionContext!");
-        if (templateManager == null) YungsApiCommon.LOGGER.error("Missing required field 'structureTemplateManager' for ConditionContext!");
-        if (pieces == null) YungsApiCommon.LOGGER.error("Missing required field 'pieces' for ConditionContext!");
-        if (pos == null || templateManager == null || pieces == null) return false;
+        if (templateManager == null) YungsApiCommon.LOGGER.error("Missing required field 'structureTemplateManager' for piece_in_range condition!");
+        if (pieces == null) YungsApiCommon.LOGGER.error("Missing required field 'pieces' for piece_in_range condition!");
+        if (pieceEntry == null) YungsApiCommon.LOGGER.error("Missing required field 'pieceEntry' for piece_in_horizontal_direction condition!");
+        if (templateManager == null || pieces == null || pieceEntry == null) return false;
 
-        // Check for any matching pieces above the pos provided
-        for (PieceEntry pieceEntry : pieces) {
-            if (pieceEntry.getPiece().getElement() instanceof SinglePoolElement singlePoolElement) {
-                StructureTemplate structureTemplate = ((SinglePoolElementAccessor)singlePoolElement).callGetTemplate(templateManager);
+        PoolElementStructurePiece piece = pieceEntry.getPiece();
+
+        // Check for any matching pieces that satisfy the positional criteria
+        for (PieceEntry otherPieceEntry : pieces) {
+            PoolElementStructurePiece otherPiece = otherPieceEntry.getPiece();
+            if (otherPiece.getElement() instanceof SinglePoolElement singlePoolElement) {
+                // If otherPiece has the same bounding box as our starting piece, skip over it, as
+                // it is likely just the same piece.
+                if (otherPiece.getBoundingBox().equals(piece.getBoundingBox())) {
+                    continue;
+                }
+
+                StructureTemplate otherStructureTemplate = ((SinglePoolElementAccessor)singlePoolElement).callGetTemplate(templateManager);
+
+                // Iterate our target pieces and check for a match with otherPiece
                 for (ResourceLocation matchPieceId : matchPieces) {
-                    if (structureTemplate == templateManager.getOrCreate(matchPieceId) || matchPieceId.getPath().equals("*")) {
+                    StructureTemplate structureTemplate = templateManager.getOrCreate(matchPieceId);
+                    if (otherStructureTemplate == structureTemplate || matchPieceId.equals(ALL)) {
                         // This is one of the pieces we're searching for, so we test its bounding box
                         BoundingBox searchBox = new BoundingBox(
-                                pos.getX() - this.horizontalRange,
-                                pos.getY() - this.belowRange,
-                                pos.getZ() - this.horizontalRange,
-                                pos.getX() + this.horizontalRange,
-                                pos.getY() + this.aboveRange,
-                                pos.getZ() + this.horizontalRange);
-                        if (pieceEntry.getPiece().getBoundingBox().intersects(searchBox)) {
+                                 piece.getBoundingBox().minX() - this.horizontalRange,
+                                 piece.getBoundingBox().minY() - this.belowRange,
+                                 piece.getBoundingBox().minZ() - this.horizontalRange,
+                                 piece.getBoundingBox().maxX() + this.horizontalRange,
+                                 piece.getBoundingBox().maxY() + this.aboveRange,
+                                 piece.getBoundingBox().maxZ() + this.horizontalRange);
+                        if (otherPiece.getBoundingBox().intersects(searchBox)) {
                             return true;
                         }
                     }
