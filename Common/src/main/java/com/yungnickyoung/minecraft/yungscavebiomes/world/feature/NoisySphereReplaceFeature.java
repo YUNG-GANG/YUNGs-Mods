@@ -1,6 +1,7 @@
 package com.yungnickyoung.minecraft.yungscavebiomes.world.feature;
 
 import com.mojang.serialization.Codec;
+import com.yungnickyoung.minecraft.yungscavebiomes.world.feature.util.NoisySphereUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
@@ -9,7 +10,9 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 
 import java.util.List;
 
-// Replaces blocks in a noisy sphere that matches a list of blocks
+/**
+ * Replaces blocks in a noisy sphere that matches a list of blocks
+ */
 public class NoisySphereReplaceFeature extends Feature<NoisySphereReplaceConfig> {
 
     private static final double NOISE_FREQUENCY_XZ = 0.15;
