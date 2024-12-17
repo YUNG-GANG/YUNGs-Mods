@@ -4,7 +4,6 @@ import com.yungnickyoung.minecraft.yungscavebiomes.entity.sand_snapper.SandSnapp
 import com.yungnickyoung.minecraft.yungscavebiomes.module.LootTableModule;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -24,16 +23,14 @@ import java.util.Random;
 
 public class GiftLootGoal extends Goal {
     private final SandSnapperEntity sandSnapper;
-    protected final float maxDist;
     @Nullable
     private final PathNavigation pathNav;
 
     private int timer;
     private final int DURATION;
 
-    public GiftLootGoal(SandSnapperEntity sandSnapper, float maxDist, int duration) {
+    public GiftLootGoal(SandSnapperEntity sandSnapper, int duration) {
         this.sandSnapper = sandSnapper;
-        this.maxDist = maxDist;
         this.pathNav = sandSnapper.getNavigation();
         this.DURATION = duration;
         this.setFlags(EnumSet.of(Flag.MOVE));
@@ -42,7 +39,7 @@ public class GiftLootGoal extends Goal {
     @Override
     public boolean canUse() {
         // Only fetch items if the snapper is able to submerge in the block it's on
-        return this.sandSnapper.canSubmerge(true);
+        return this.sandSnapper.searchingForGift && this.sandSnapper.canSubmerge(true);
     }
 
     @Override
@@ -63,7 +60,8 @@ public class GiftLootGoal extends Goal {
 
     @Override
     public void stop() {
-        this.sandSnapper.onFinishGiftLootGoal();
+        this.sandSnapper.searchingForGift = false;
+        this.sandSnapper.setForceSpawnDigParticles(false);
     }
 
     @Override
@@ -91,17 +89,6 @@ public class GiftLootGoal extends Goal {
 
     private void spawnLoot(ItemStack loot) {
         if (!loot.isEmpty()) {
-//            double width = EntityType.ITEM.getWidth();
-//            double xzMultiplier = 1.0 - width;
-//            double xzOffset = width / 2.0;
-//            BlockPos spawnPos = this.sandSnapper.blockPosition().relative(Direction.UP, 1);
-//            double x = (double) spawnPos.getX() + 0.5 * xzMultiplier + xzOffset;
-//            double y = (double) spawnPos.getY() + 0.5 + (double) (EntityType.ITEM.getHeight() / 2.0F);
-//            double z = (double) spawnPos.getZ() + 0.5 * xzMultiplier + xzOffset;
-//            ItemEntity itemEntity = new ItemEntity(this.sandSnapper.level(), x, y, z, loot.split(this.sandSnapper.level().random.nextInt(21) + 10));
-//            itemEntity.setDeltaMovement(Vec3.ZERO);
-//            this.sandSnapper.level().addFreshEntity(itemEntity);
-
             BlockPos spawnPos = this.sandSnapper.blockPosition();
             double x = (double) spawnPos.getX() + 0.5;
             double y = (double) spawnPos.getY() + 0.5 - (EntityType.ITEM.getHeight() / 2.0F);
