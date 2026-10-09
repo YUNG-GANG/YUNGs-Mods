@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${version}",
+  "name": "${mod_full_name}",
+  "description": "${mod_description}",
+  "authors": [
+    "YUNGNICKYOUNG"
+  ],
+  "contact": {
+    "homepage": "https://www.curseforge.com/minecraft/mc-mods/yungs-menu-tweaks-fabric",
+    "sources": "https://github.com/yungnickyoung/YUNGs-Menu-Tweaks",
+    "issues": "https://github.com/yungnickyoung/YUNGs-Menu-Tweaks/issues",
+    "discord": "discord.gg/rns3beq"
+  },
+  "license": "LGPLv3",
+  "icon": "icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "client": [
+      "com.yungnickyoung.minecraft.yungsmenutweaks.YungsMenuTweaksFabric"
+    ],
+    "modmenu": [
+      "com.yungnickyoung.minecraft.yungsmenutweaks.config.gui.YMTModMenu"
+    ]
+  },
+  "mixins": [
+    "yungsmenutweaks.mixins.json",
+    "yungsmenutweaks_fabric.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${fabric_loader_version}",
+    "fabric": ">=${fabric_version}",
+    "minecraft": ">=${mc_version}",
+    "cloth-config2": ">=${clothconfig_version_fabric}",
+    "java": ">=17",
+    "yungsapi": ">=${yungsapi_mc_version}-Fabric-${yungsapi_version}"
+  },
+  "suggests": {
+    "modmenu": ">=${modmenu_version_fabric}"
+  },
+  "custom": {
+    "catalogue": {
+      "icon": {
+        "image": "icon.png"
+      },
+      "banner": "logo.png",
+      "background": "catalogue_background.png"
+    }
+  }
+}
