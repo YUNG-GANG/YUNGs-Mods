@@ -1,0 +1,52 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.yungnickyoung.minecraft.yungscavebiomes.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "yungscavebiomes.refmap.json",
+  "mixins": [
+    "NoiseBasedChunkGeneratorMixin",
+    "NoiseChunkMixin",
+    "accessor.AbstractArrowAccessor",
+    "accessor.AbstractCauldronBlockAccessor",
+    "accessor.ArrowAccessor",
+    "accessor.BrushableBlockEntityAccessor",
+    "accessor.NoiseChunkAccessor",
+    "accessor.ServerLevelAccessor",
+    "accessor.SpawnPlacementsAccessor",
+    "accessor.StructureManagerAccessor",
+    "debug.DebugPacketsMixin",
+    "debug.MobAccessor",
+    "debug.PathAccessor",
+    "frosted_caves.AbstractArrowMixin",
+    "frosted_caves.AbstractCauldronBlockMixin",
+    "frosted_caves.AquiferMixin",
+    "frosted_caves.BlockMixin",
+    "frosted_caves.CrossbowItemMixin",
+    "frosted_caves.EntityMixin",
+    "frosted_caves.LivingEntityMixin",
+    "frosted_caves.SkeletonMixin",
+    "frosted_caves.ThrownPotionMixin",
+    "lost_caves.BrushItemMixin",
+    "lost_caves.CactusBlockMixin",
+    "lost_caves.DeadBushBlockMixin",
+    "lost_caves.LivingEntityMixin",
+    "lost_caves.ServerLevelMixin",
+    "marble_caves.AquiferMixin",
+    "marble_caves.NoiseChunkMixin"
+  ],
+  "client": [
+    "debug.DebugRendererMixin",
+    "lost_caves.client.ClientLevelMixin",
+    "lost_caves.client.ClientPacketListenerMixin",
+    "lost_caves.client.DecoratedPotRendererMixin",
+    "lost_caves.client.FogRendererMixin",
+    "lost_caves.client.LocalPlayerMixin",
+    "lost_caves.client.SheetsMixin",
+    "lost_caves.client.SpriteResourceLoaderMixin",
+    "lost_caves.client.accessor.PalettedPermutationsAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
