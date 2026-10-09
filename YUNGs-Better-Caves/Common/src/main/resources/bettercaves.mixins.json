@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "package": "com.yungnickyoung.minecraft.bettercaves.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "bettercaves.refmap.json",
+  "mixins": [
+    "ChunkStatusTasksMixin",
+    "ServerLevelMixin",
+    "accessor.StructureManagerAccessor",
+    "aquiferfix.AquiferMixin",
+    "aquiferfix.ChunkMapMixin",
+    "aquiferfix.NoiseChunkMixin",
+    "aquiferfix.RandomStateMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "minVersion": "0.8"
+}
