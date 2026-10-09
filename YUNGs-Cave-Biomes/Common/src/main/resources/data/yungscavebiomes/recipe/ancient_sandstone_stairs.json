@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": [
+      "yungscavebiomes:ancient_sandstone",
+      "yungscavebiomes:chiseled_ancient_sandstone",
+      "yungscavebiomes:cut_ancient_sandstone"
+    ]
+  },
+  "result": {
+    "id": "yungscavebiomes:ancient_sandstone_stairs",
+    "count": 4
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "#",
+    "X"
+  ],
+  "key": {
+    "#": "yungscavebiomes:ancient_sandstone",
+    "X": "yungscavebiomes:ancient_sand"
+  },
+  "result": {
+    "id": "yungscavebiomes:brittle_ancient_sandstone",
+    "count": 1
+  }
+}

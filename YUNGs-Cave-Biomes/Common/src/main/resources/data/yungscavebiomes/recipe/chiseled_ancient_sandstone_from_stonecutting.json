@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "yungscavebiomes:ancient_sandstone",
+  "result": {
+    "id": "yungscavebiomes:chiseled_ancient_sandstone"
+  }
+}

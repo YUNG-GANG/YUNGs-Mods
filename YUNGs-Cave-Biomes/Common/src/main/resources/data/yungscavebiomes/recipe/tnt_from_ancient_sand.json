@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "X#X",
+    "#X#",
+    "X#X"
+  ],
+  "key": {
+    "#": [
+      "yungscavebiomes:ancient_sand"
+    ],
+    "X": "minecraft:gunpowder"
+  },
+  "result": {
+    "id": "minecraft:tnt"
+  }
+}

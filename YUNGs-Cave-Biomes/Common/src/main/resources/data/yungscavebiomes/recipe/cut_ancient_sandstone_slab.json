@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": "yungscavebiomes:cut_ancient_sandstone"
+  },
+  "result": {
+    "id": "yungscavebiomes:cut_ancient_sandstone_slab",
+    "count": 6
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${version}",
+  "name": "${mod_full_name}",
+  "description": "${mod_description}",
+  "authors": [
+    "YUNGNICKYOUNG",
+    "HellionGames",
+    "Sully",
+    "LudoCrypt",
+    "Jasmine",
+    "K.jpg",
+    "Neko",
+    "Frenderman",
+    "Refresh Studios"
+  ],
+  "contact": {
+    "homepage": "https://www.curseforge.com/minecraft/mc-mods/yungs-cave-biomes-fabric",
+    "sources": "https://github.com/yungnickyoung/YUNGs-Cave-Biomes",
+    "issues": "https://github.com/yungnickyoung/YUNGs-Cave-Biomes/issues",
+    "discord": "discord.gg/rns3beq"
+  },
+  "license": "All Rights Reserved",
+  "icon": "icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.yungnickyoung.minecraft.yungscavebiomes.YungsCaveBiomesFabric"
+    ],
+    "client": [
+      "com.yungnickyoung.minecraft.yungscavebiomes.client.YungsCaveBiomesClientFabric"
+    ],
+    "modmenu": [
+      "com.yungnickyoung.minecraft.yungscavebiomes.config.gui.YCBModMenu"
+    ],
+    "terrablender": [
+      "com.yungnickyoung.minecraft.yungscavebiomes.YungsCaveBiomesFabric"
+    ]
+  },
+  "mixins": [
+    "yungscavebiomes.mixins.json",
+    "yungscavebiomes_fabric.mixins.json"
+  ],
+  "accessWidener": "yungscavebiomes.accesswidener",
+  "depends": {
+    "fabricloader": ">=${fabric_loader_version}",
+    "fabric-api": ">=${fabric_version}",
+    "minecraft": ">=${mc_version}",
+    "cloth-config2": ">=${clothconfig_version_fabric}",
+    "java": ">=21",
+    "yungsapi": ">=${mc_version}-Fabric-${yungsapi_version}",
+    "terrablender": ">=${terrablender_version}",
+    "geckolib": ">=${geckolib_version}"
+  },
+  "custom": {
+    "catalogue": {
+      "icon": {
+        "image": "catalogue_icon.png"
+      },
+      "banner": "logo.png",
+      "background": "catalogue_background.png"
+    }
+  }
+}
