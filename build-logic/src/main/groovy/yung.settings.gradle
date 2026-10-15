@@ -20,3 +20,12 @@ gradle.beforeProject { project ->
         }
     }
 }
+
+["Common", "Fabric", "NeoForge", "Forge"].forEach { loader ->
+    def loaderDir = new File(rootDir, loader);
+    if (loaderDir.exists()) {
+        def projName = "${rootProject.name}-${loader}";
+        include projName
+        project(":${projName}").projectDir = loaderDir
+    }
+}
