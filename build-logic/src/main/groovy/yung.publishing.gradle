@@ -6,7 +6,6 @@ plugins {
 publishing {
     publications {
         register('mavenJava', MavenPublication) {
-            artifactId mod_name
             from components.java
             pom {
                 name = "YUNG's API"
@@ -46,6 +45,6 @@ publishing {
 
 // signing.keyId, signing.password, and signing.secretKeyRingFile are defined separately
 // in my global gradle.properties for protection
-signing {
-    sign publishing.publications
-}
+//signing {
+///    sign publishing.publications
+//}

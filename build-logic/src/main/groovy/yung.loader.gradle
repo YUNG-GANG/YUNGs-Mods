@@ -1,3 +1,5 @@
+import com.yungnickyoung.build.YungBuildUtils
+
 plugins {
     id 'yung.base'
 }
@@ -15,15 +17,15 @@ configurations {
 }
 
 dependencies {
-    compileOnly(project(':Common')) {
+    compileOnly(YungBuildUtils.getLoaderProject(project, "Common")) {
         def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
         attributes {
             attribute(loaderAttribute, 'common')
         }
     }
-    commonJava project(path: ':Common', configuration: 'commonJava')
-    commonResources project(path: ':Common', configuration: 'commonResources')
-    commonGeneratedResources project(path: ':Common', configuration: 'commonGeneratedResources')
+    commonJava project(path: YungBuildUtils.getLoaderProjectPath(project, "Common"), configuration: 'commonJava')
+    commonResources project(path: YungBuildUtils.getLoaderProjectPath(project, "Common"), configuration: 'commonResources')
+    commonGeneratedResources project(path: YungBuildUtils.getLoaderProjectPath(project, "Common"), configuration: 'commonGeneratedResources')
 }
 
 tasks.named('compileJava', JavaCompile) {

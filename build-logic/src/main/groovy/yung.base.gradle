@@ -2,14 +2,14 @@ import com.yungnickyoung.build.YungBuildUtils
 
 plugins {
     id 'java-library'
+    id 'yung.publishing'
 }
 
 def minecraftVersion = YungBuildUtils.getMinecraftVersion(project);
 def javaVersion = YungBuildUtils.getJavaVersion(project);
 
 base {
-    archivesName = "${project.mod_name}"
-    version = "${minecraftVersion}-${project.name}-${project.version}"
+    version = "${minecraftVersion}-${project.version}"
 }
 
 repositories {

@@ -1,10 +1,12 @@
 package com.yungnickyoung.build;
 
 import org.gradle.api.Project;
-import org.gradle.api.artifacts.MinimalExternalModuleDependency;
-import org.gradle.api.artifacts.VersionCatalog;
-import org.gradle.api.artifacts.VersionCatalogsExtension;
+import org.gradle.api.artifacts.*;
 import org.gradle.api.attributes.Attribute;
+import org.gradle.api.internal.artifacts.DefaultModuleIdentifier;
+import org.gradle.api.internal.artifacts.dependencies.DefaultMinimalDependency;
+import org.gradle.api.internal.artifacts.dependencies.DefaultMutableVersionConstraint;
+import org.gradle.api.internal.provider.Providers;
 import org.gradle.api.provider.Provider;
 import org.jspecify.annotations.NullMarked;
 
@@ -17,6 +19,15 @@ public final class YungBuildUtils {
 
     public static final Attribute<String> LOADER_ATTRIBUTE = Attribute.of("io.github.mcgradleconventions.loader", String.class);
 
+    public static Project getLoaderProject(final Project project, final String loaderName) {
+        return project.project(getLoaderProjectPath(project, loaderName));
+    }
+
+    public static String getLoaderProjectPath(final Project project, final String loaderName) {
+        var rootProject = project.getRootProject();
+        return ":%s-%s".formatted(rootProject.getName(), loaderName);
+    }
+    
     public static boolean needsYungsApi(final Project project) {
         Object prop = project.findProperty("needs_yungs_api");
         if (prop == null) {
@@ -28,12 +39,10 @@ public final class YungBuildUtils {
     public static Provider<MinimalExternalModuleDependency> getYungsApi(final Project project, String loader) {
         var mcVersion = getMinecraftVersion(project);
         var version = getVersionString(project, "yungs-api");
-        return getLibrary(project, "yungs-api")
-                .map(MinimalExternalModuleDependency::copy)
-                .map(dep -> {
-                    dep.version(v -> v.require("%s-%s-%s".formatted(mcVersion, loader, version)));
-                    return dep;
-                });
+        var dep = new DefaultMinimalDependency(
+                DefaultModuleIdentifier.newId("com.yungnickyoung.minecraft.yungsapi", "YUNGs-API-"+loader),
+                new DefaultMutableVersionConstraint("%s-%s".formatted(mcVersion, version)));
+        return Providers.of(dep);
     }
 
     public static String getMinecraftVersion(final Project project) {

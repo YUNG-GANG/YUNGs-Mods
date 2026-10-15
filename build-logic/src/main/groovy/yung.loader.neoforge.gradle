@@ -20,7 +20,7 @@ dependencies {
 neoForge {
     version = YungBuildUtils.getVersionString(project, "neoforge")
     // Automatically enable neoforge AccessTransformers if the file exists
-    def at = project(':Common').file('src/main/resources/META-INF/accesstransformer.cfg')
+    def at = YungBuildUtils.getLoaderProject(project, "Common").file('src/main/resources/META-INF/accesstransformer.cfg')
     if (at.exists()) {
         accessTransformers.from(at.absolutePath)
     }

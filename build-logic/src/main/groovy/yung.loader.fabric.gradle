@@ -39,7 +39,7 @@ dependencies {
 }
 
 loom {
-    def aw = project(":Common").file("src/main/resources/${project.mod_id}.accesswidener")
+    def aw = YungBuildUtils.getLoaderProject(project, "Common").file("src/main/resources/${project.mod_id}.accesswidener")
     if (aw.exists()) {
         accessWidenerPath.set(aw)
     }
