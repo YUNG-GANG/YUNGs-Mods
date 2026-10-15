@@ -15,14 +15,14 @@ neoForge {
 }
 
 dependencies {
-    compileOnly YungBuildUtils.getLibrary(project, "mixin")
-    compileOnly YungBuildUtils.getLibrary(project, "asm-tree")
-    // fabric and neoforge both bundle mixinextras, so it is safe to use it in common
-    compileOnly YungBuildUtils.getLibrary(project, "mixin-extras-common")
-    annotationProcessor YungBuildUtils.getLibrary(project, "mixin-extras-common")
+    // fabric and neoforge both bundle fabric mixin and mixinextras, so it is safe to use them in common
+    compileOnly YungBuildUtils.getLibrary(project, 'mixin')
+    compileOnly YungBuildUtils.getLibrary(project, 'asm-tree')
+    compileOnly YungBuildUtils.getLibrary(project, 'mixin-extras-common')
+    annotationProcessor YungBuildUtils.getLibrary(project, 'mixin-extras-common')
 
     if (YungBuildUtils.needsYungsApi(project)) {
-        implementation YungBuildUtils.getYungsApi(project, "Common")
+        implementation YungBuildUtils.getYungsApi(project, 'Common')
     }
 }
 
@@ -58,7 +58,7 @@ artifacts {
 // Implement mcgradleconventions loader attribute
 def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
 ['apiElements', 'runtimeElements', 'sourcesElements', 'javadocElements'].each { variant ->
-    configurations.named("$variant") {
+    configurations.named(variant) {
         attributes {
             attribute(loaderAttribute, 'common')
         }
@@ -66,7 +66,7 @@ def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', Strin
 }
 sourceSets.configureEach {
     [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName].each { variant->
-        configurations.named("$variant") {
+        configurations.named(variant) {
             attributes {
                 attribute(loaderAttribute, 'common')
             }

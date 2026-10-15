@@ -10,51 +10,51 @@ plugins {
 def minecraftVersion = YungBuildUtils.getMinecraftVersion(project);
 
 repositories {
-    maven { url "https://maven.shedaniel.me/" }
-    maven { url "https://maven.terraformersmc.com/releases/" }
+    maven { url 'https://maven.shedaniel.me/' }
+    maven { url 'https://maven.terraformersmc.com/releases/' }
 }
 
 dependencies {
-    minecraft YungBuildUtils.getLibrary(project, "minecraft")
-    implementation YungBuildUtils.getLibrary(project, "fabric-loader")
-    implementation YungBuildUtils.getLibrary(project, "fabric-api")
+    minecraft YungBuildUtils.getLibrary(project, 'minecraft')
+    implementation YungBuildUtils.getLibrary(project, 'fabric-loader')
+    implementation YungBuildUtils.getLibrary(project, 'fabric-api')
 
     // Reflections
-    def reflections = YungBuildUtils.getLibrary(project, "reflections")
+    def reflections = YungBuildUtils.getLibrary(project, 'reflections')
     implementation(reflections)
     include(reflections)
-    def javassist = YungBuildUtils.getLibrary(project, "javassist")
+    def javassist = YungBuildUtils.getLibrary(project, 'javassist')
     implementation(javassist)
     include(javassist)
 
     // ClothConfig
-    implementation YungBuildUtils.getLibrary(project, "cloth-config-fabric")
+    implementation YungBuildUtils.getLibrary(project, 'cloth-config-fabric')
 
     // ModMenu
-    implementation (YungBuildUtils.getLibrary(project, "modmenu-fabric")) { transitive = false }
+    implementation (YungBuildUtils.getLibrary(project, 'modmenu-fabric')) { transitive = false }
 
     if (YungBuildUtils.needsYungsApi(project)) {
-        implementation YungBuildUtils.getYungsApi(project, "Fabric")
+        implementation YungBuildUtils.getYungsApi(project, 'Fabric')
     }
 }
 
 loom {
-    def aw = YungBuildUtils.getLoaderProject(project, "Common").file("src/main/resources/${project.mod_id}.accesswidener")
+    def aw = YungBuildUtils.getLoaderProject(project, 'Common').file("src/main/resources/${project.mod_id}.accesswidener")
     if (aw.exists()) {
         accessWidenerPath.set(aw)
     }
     runs {
         client {
             client()
-            setConfigName("Fabric Client")
+            setConfigName('Fabric Client')
             ideConfigGenerated(true)
-            runDir("runs/client")
+            runDir('runs/client')
         }
         server {
             server()
-            setConfigName("Fabric Server")
+            setConfigName('Fabric Server')
             ideConfigGenerated(true)
-            runDir("runs/server")
+            runDir('runs/server')
         }
     }
 }
@@ -62,7 +62,7 @@ loom {
 // Implement mcgradleconventions loader attribute
 def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
 ['apiElements', 'runtimeElements', 'sourcesElements', 'javadocElements', 'includeInternal', 'modCompileClasspath'].each { variant ->
-    configurations.named("$variant") {
+    configurations.named(variant) {
         attributes {
             attribute(loaderAttribute, 'fabric')
         }
@@ -70,7 +70,7 @@ def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', Strin
 }
 sourceSets.configureEach {
     [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName].each { variant->
-        configurations.named("$variant") {
+        configurations.named(variant) {
             attributes {
                 attribute(loaderAttribute, 'fabric')
             }
@@ -87,7 +87,7 @@ tasks.register('publishCurseForgeFabric', net.darkhax.curseforgegradle.TaskPubli
 
     def mainFile = upload(project.curseforge_project_id_fabric, tasks.jar.archiveFile)
     mainFile.changelogType = 'markdown'
-    mainFile.changelog = project.file("../CHANGELOG.md").exists() ? project.file("../CHANGELOG.md").text : "No changelog provided"
+    mainFile.changelog = project.file('../CHANGELOG.md').exists() ? project.file('../CHANGELOG.md').text : 'No changelog provided'
     mainFile.releaseType = 'release'
     mainFile.addRequirement('fabric-api')
     mainFile.displayName = "[${minecraftVersion}] ${project.mod_full_name} v${project.version} (Fabric)"
@@ -103,16 +103,16 @@ modrinth {
     projectId = modrinth_project_id
     versionNumber = version
     versionName = "[${minecraftVersion}] v${project.version} (Fabric)"
-    versionType = "release"
+    versionType = 'release'
     uploadFile = jar
     gameVersions = compatibleVersionsList
     debugMode = debug_publish.toBoolean()
-    changelog = project.file("../CHANGELOG.md").exists() ? project.file("../CHANGELOG.md").text : "No changelog provided"
+    changelog = project.file('../CHANGELOG.md').exists() ? project.file('../CHANGELOG.md').text : 'No changelog provided'
     dependencies { // A special DSL for creating dependencies
         // scope.type
         // The scope can be `required`, `optional`, `incompatible`, or `embedded`
         // The type can either be `project` or `version`
-        required.project "fabric-api"
+        required.project 'fabric-api'
     }
 }
 tasks.modrinth.dependsOn(tasks.jar)

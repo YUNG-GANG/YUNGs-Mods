@@ -5,13 +5,13 @@ plugins {
 dependencyResolutionManagement {
     versionCatalogs {
         libs {
-            from(files("gradle/libs.versions.toml"))
+            from(files('gradle/libs.versions.toml'))
         }
     }
 }
 
 gradle.beforeProject { project ->
-    def sharedProperties = files("gradle/shared.properties").singleFile;
+    def sharedProperties = files('gradle/shared.properties').singleFile;
     if (sharedProperties.exists()) {
         def props = new Properties();
         props.load(sharedProperties.newInputStream())
@@ -21,7 +21,7 @@ gradle.beforeProject { project ->
     }
 }
 
-["Common", "Fabric", "NeoForge", "Forge"].forEach { loader ->
+['Common', 'Fabric', 'NeoForge', 'Forge'].forEach { loader ->
     def loaderDir = new File(rootDir, loader);
     if (loaderDir.exists()) {
         def projName = "${rootProject.name}-${loader}";

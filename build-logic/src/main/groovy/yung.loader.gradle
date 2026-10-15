@@ -5,10 +5,10 @@ plugins {
 }
 
 configurations {
-    commonJava{
+    commonJava {
         canBeResolved = true
     }
-    commonResources{
+    commonResources {
         canBeResolved = true
     }
     commonGeneratedResources {
@@ -17,15 +17,15 @@ configurations {
 }
 
 dependencies {
-    compileOnly(YungBuildUtils.getLoaderProject(project, "Common")) {
+    compileOnly(YungBuildUtils.getLoaderProject(project, 'Common')) {
         def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
         attributes {
             attribute(loaderAttribute, 'common')
         }
     }
-    commonJava project(path: YungBuildUtils.getLoaderProjectPath(project, "Common"), configuration: 'commonJava')
-    commonResources project(path: YungBuildUtils.getLoaderProjectPath(project, "Common"), configuration: 'commonResources')
-    commonGeneratedResources project(path: YungBuildUtils.getLoaderProjectPath(project, "Common"), configuration: 'commonGeneratedResources')
+    commonJava project(path: YungBuildUtils.getLoaderProjectPath(project, 'Common'), configuration: 'commonJava')
+    commonResources project(path: YungBuildUtils.getLoaderProjectPath(project, 'Common'), configuration: 'commonResources')
+    commonGeneratedResources project(path: YungBuildUtils.getLoaderProjectPath(project, 'Common'), configuration: 'commonGeneratedResources')
 }
 
 tasks.named('compileJava', JavaCompile) {
@@ -45,7 +45,7 @@ tasks.named('javadoc', Javadoc).configure {
     source(configurations.commonJava)
 }
 
-tasks.named("sourcesJar", Jar) {
+tasks.named('sourcesJar', Jar) {
     dependsOn(configurations.commonJava)
     from(configurations.commonJava)
     dependsOn(configurations.commonResources)
