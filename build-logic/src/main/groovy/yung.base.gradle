@@ -1,0 +1,108 @@
+import com.yungnickyoung.build.YungBuildUtils
+
+plugins {
+    id 'java-library'
+}
+
+def minecraftVersion = YungBuildUtils.getMinecraftVersion(project);
+def javaVersion = YungBuildUtils.getJavaVersion(project);
+
+base {
+    archivesName = "${project.mod_name}"
+    version = "${minecraftVersion}-${project.name}-${project.version}"
+}
+
+repositories {
+    mavenCentral()
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Sponge'
+                url = 'https://repo.spongepowered.org/repository/maven-public'
+            }
+        }
+        filter { includeGroupAndSubgroups('org.spongepowered') }
+    }
+    maven {
+        name = 'BlameJared'
+        url = 'https://maven.blamejared.com'
+    }
+    mavenLocal()
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(javaVersion)
+    withSourcesJar()
+    withJavadocJar()
+}
+
+sourcesJar {
+    from(rootProject.file("LICENSE")) {
+        rename { "${it}_${project.mod_name}" }
+    }
+}
+
+jar {
+    from(rootProject.file("LICENSE")) {
+        rename { "${it}_${project.mod_name}" }
+    }
+
+    manifest {
+        attributes([
+                'Specification-Title'   : project.mod_name,
+                'Specification-Vendor'  : project.mod_author,
+                'Specification-Version' : project.jar.archiveVersion,
+                'Implementation-Title'  : project.name,
+                'Implementation-Version': project.jar.archiveVersion,
+                'Implementation-Vendor' : project.mod_author,
+                'Built-On-Minecraft'    : minecraftVersion
+        ])
+    }
+}
+
+processResources {
+    def expandProps = [
+            "version":                  project.version,
+            "group":                    project.group,
+            "java_version":             javaVersion,
+            "mc_version":               minecraftVersion,
+            "mc_version_range":         project.mc_version_range,
+            "mc_version_range_fabric":  project.mc_version_range_fabric,
+            "fabric_version":           YungBuildUtils.getVersionString(project, "fabric-api"),
+            "fabric_loader_version":    YungBuildUtils.getVersionString(project, "fabric-loader"),
+            "neoforge_version":         YungBuildUtils.getVersionString(project, "neoforge"),
+            "neoforge_version_range":   project.neoforge_version_range,
+            "neoforge_loader_version_range": project.neoforge_loader_version_range,
+            "mod_author":               project.mod_author,
+            "mod_full_name":            project.mod_full_name,
+            "mod_id":                   project.mod_id,
+            "license":                  project.license,
+            "mod_description":          project.mod_description,
+            "mod_credits":              project.mod_credits,
+            "clothconfig_version_fabric": YungBuildUtils.getVersionString(project, "cloth-config-fabric"),
+            "yungsapi_version":         YungBuildUtils.getVersionString(project, "yungs-api"),
+    ]
+
+    var jsonExpandProps = expandProps.collectEntries {
+        key, value -> [(key): value instanceof String ? value.replace("\n", "\\\\n") : value]
+    }
+
+    filesMatching(['META-INF/mods.toml', 'META-INF/neoforge.mods.toml']) {
+        expand expandProps
+    }
+
+    filesMatching(['pack.mcmeta', 'fabric.mod.json', '*.mixins.json']) {
+        expand jsonExpandProps
+    }
+
+    inputs.properties(expandProps)
+}
+
+
+//todo unsure if needed any more
+configurations.configureEach {
+    resolutionStrategy {
+        cacheChangingModulesFor 60, 'seconds'
+        cacheDynamicVersionsFor 60, 'seconds'
+    }
+}

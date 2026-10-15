@@ -1,0 +1,10 @@
+
+tasks.register('publishCurseForge') { t ->
+    [':Fabric:publishCurseForgeFabric', ':NeoForge:publishCurseForgeNeoForge'].forEach { t.dependsOn it}
+}
+tasks.register('publishModrinth') { t ->
+    [':Fabric:modrinth', ':NeoForge:modrinth'].forEach { t.dependsOn it}
+}
+tasks.register('publishCurseAndModrinth') { t ->
+    ['publishCurseForge', 'publishModrinth'].forEach { t.dependsOn it}
+}

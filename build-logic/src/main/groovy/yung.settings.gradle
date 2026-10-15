@@ -1,0 +1,22 @@
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention'
+}
+
+dependencyResolutionManagement {
+    versionCatalogs {
+        libs {
+            from(files("gradle/libs.versions.toml"))
+        }
+    }
+}
+
+gradle.beforeProject { project ->
+    def sharedProperties = files("gradle/shared.properties").singleFile;
+    if (sharedProperties.exists()) {
+        def props = new Properties();
+        props.load(sharedProperties.newInputStream())
+        for (prop in props) {
+            project.ext["${prop.key}"] = prop.value
+        }
+    }
+}

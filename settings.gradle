@@ -1,0 +1,58 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+        exclusiveContent {
+            forRepository {
+                maven {
+                    name = 'Fabric'
+                    url = uri('https://maven.fabricmc.net')
+                }
+            }
+            filter {
+                includeGroupAndSubgroups('net.fabricmc')
+            }
+        }
+    }
+}
+
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+rootProject.name = "YUNGs-Mods"
+
+includeBuild 'build-logic'
+
+def focus = new File('focus.txt')
+
+if (focus.exists()) {
+    focus.eachLine {
+        includeBuild it
+    }
+
+    return // Skip the rest of the includes
+}
+
+def mods = [
+        "YUNGs-API",
+        "YUNGs-Better-Caves",
+        "YUNGs-Better-Mineshafts",
+        "YUNGs-Better-Strongholds",
+        "YUNGs-Better-Dungeons",
+        "YUNGs-Better-Desert-Temples",
+        "YUNGs-Better-Ocean-Monuments",
+        "YUNGs-Better-Fortresses",
+        "YUNGs-Better-Jungle-Temples",
+        "YUNGs-Better-End-Island",
+        "YUNGs-Better-Witch-Huts",
+        "YUNGs-Extras",
+        "YUNGs-Bridges",
+        "YUNGs-Menu-Tweaks",
+        "Travelers-Titles",
+        "Paxi",
+        "YUNGs-Cave-Biomes"
+];
+mods.forEach {
+    includeBuild it
+}

@@ -1,0 +1,118 @@
+import com.yungnickyoung.build.YungBuildUtils
+
+plugins {
+    id 'yung.loader'
+    id 'net.fabricmc.fabric-loom'
+    id 'net.darkhax.curseforgegradle'
+    id 'com.modrinth.minotaur'
+}
+
+def minecraftVersion = YungBuildUtils.getMinecraftVersion(project);
+
+repositories {
+    maven { url "https://maven.shedaniel.me/" }
+    maven { url "https://maven.terraformersmc.com/releases/" }
+}
+
+dependencies {
+    minecraft YungBuildUtils.getLibrary(project, "minecraft")
+    implementation YungBuildUtils.getLibrary(project, "fabric-loader")
+    implementation YungBuildUtils.getLibrary(project, "fabric-api")
+
+    // Reflections
+    def reflections = YungBuildUtils.getLibrary(project, "reflections")
+    implementation(reflections)
+    include(reflections)
+    def javassist = YungBuildUtils.getLibrary(project, "javassist")
+    implementation(javassist)
+    include(javassist)
+
+    // ClothConfig
+    implementation YungBuildUtils.getLibrary(project, "cloth-config-fabric")
+
+    // ModMenu
+    implementation (YungBuildUtils.getLibrary(project, "modmenu-fabric")) { transitive = false }
+
+    if (YungBuildUtils.needsYungsApi(project)) {
+        implementation YungBuildUtils.getYungsApi(project, "Fabric")
+    }
+}
+
+loom {
+    def aw = project(":Common").file("src/main/resources/${project.mod_id}.accesswidener")
+    if (aw.exists()) {
+        accessWidenerPath.set(aw)
+    }
+    runs {
+        client {
+            client()
+            setConfigName("Fabric Client")
+            ideConfigGenerated(true)
+            runDir("runs/client")
+        }
+        server {
+            server()
+            setConfigName("Fabric Server")
+            ideConfigGenerated(true)
+            runDir("runs/server")
+        }
+    }
+}
+
+// Implement mcgradleconventions loader attribute
+def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
+['apiElements', 'runtimeElements', 'sourcesElements', 'javadocElements', 'includeInternal', 'modCompileClasspath'].each { variant ->
+    configurations.named("$variant") {
+        attributes {
+            attribute(loaderAttribute, 'fabric')
+        }
+    }
+}
+sourceSets.configureEach {
+    [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName].each { variant->
+        configurations.named("$variant") {
+            attributes {
+                attribute(loaderAttribute, 'fabric')
+            }
+        }
+    }
+}
+
+String[] compatibleVersions = project.compatible_versions.split(',')
+tasks.register('publishCurseForgeFabric', net.darkhax.curseforgegradle.TaskPublishCurseForge) {
+    dependsOn(tasks.jar)
+    apiToken = curseforgeApiKey
+
+    debugMode = debug_publish.toBoolean()
+
+    def mainFile = upload(project.curseforge_project_id_fabric, tasks.jar.archiveFile)
+    mainFile.changelogType = 'markdown'
+    mainFile.changelog = project.file("../CHANGELOG.md").exists() ? project.file("../CHANGELOG.md").text : "No changelog provided"
+    mainFile.releaseType = 'release'
+    mainFile.addRequirement('fabric-api')
+    mainFile.displayName = "[${minecraftVersion}] ${project.mod_full_name} v${project.version} (Fabric)"
+    compatibleVersions.each { version ->
+        mainFile.addGameVersion(version)
+    }
+    mainFile.addEnvironment('client', 'server')
+}
+
+List compatibleVersionsList = rootProject.compatible_versions.split(',')
+modrinth {
+    token = modrinthToken
+    projectId = modrinth_project_id
+    versionNumber = version
+    versionName = "[${minecraftVersion}] v${project.version} (Fabric)"
+    versionType = "release"
+    uploadFile = jar
+    gameVersions = compatibleVersionsList
+    debugMode = debug_publish.toBoolean()
+    changelog = project.file("../CHANGELOG.md").exists() ? project.file("../CHANGELOG.md").text : "No changelog provided"
+    dependencies { // A special DSL for creating dependencies
+        // scope.type
+        // The scope can be `required`, `optional`, `incompatible`, or `embedded`
+        // The type can either be `project` or `version`
+        required.project "fabric-api"
+    }
+}
+tasks.modrinth.dependsOn(tasks.jar)
