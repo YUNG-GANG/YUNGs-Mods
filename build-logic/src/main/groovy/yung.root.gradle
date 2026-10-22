@@ -1,0 +1,3 @@
+import com.yungnickyoung.build.YungPublishUtils
+
+YungPublishUtils.setupRootPublishing(project);

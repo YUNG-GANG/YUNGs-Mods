@@ -1,0 +1,11 @@
+plugins {
+    id 'maven-publish'
+}
+
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            from components.java
+        }
+    }
+}

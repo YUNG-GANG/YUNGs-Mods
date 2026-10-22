@@ -1,0 +1,51 @@
+[versions]
+# misc stuff
+mixin               = "0.8.5"
+asm-tree            = "9.4"
+mixin-extras        = "0.3.5"
+reflections         = "0.10.2"
+javassist           = "3.29.2-GA"
+jspecify            = "1.0.0"
+# mc and loaders
+java                = "17"
+minecraft           = "1.20.1"
+fabric-loader       = "0.15.11"
+fabric-api          = "0.92.12+1.20.1"
+forge               = "47.4.28"
+parchment           = "2023.09.03"
+# gradle plugins
+neoforge-moddev     = "2.0.148"
+forge-fgradle       = "6.0.54"
+fabric-loom         = "1.10.5"
+curseforgegradle    = "1.1.24"
+minotaur            = "2.10.0"
+mixin-gradle        = "0.7.38"
+# mod deps
+cloth-config-fabric = "11.1.136"
+modmenu-fabric      = "7.2.2"
+yungs-api           = "4.0.6"
+# settings plugins
+foojay-resolver     = "1.0.0"
+
+[libraries]
+mixin = { module = "org.spongepowered:mixin", version.ref = "mixin" }
+asm-tree = { module = "org.ow2.asm:asm-tree", version.ref = "asm-tree" }
+mixin-extras-common = { module = "io.github.llamalad7:mixinextras-common", version.ref = "mixin-extras" }
+mixin-extras-forge = { module = "io.github.llamalad7:mixinextras-forge", version.ref = "mixin-extras" }
+reflections = { module = "org.reflections:reflections", version.ref = "reflections" }
+javassist = { module = "org.javassist:javassist", version.ref = "javassist" }
+jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
+minecraft = { module = "com.mojang:minecraft", version.ref = "minecraft" }
+fabric-loader = { module = "net.fabricmc:fabric-loader", version.ref = "fabric-loader" }
+fabric-api = { module = "net.fabricmc.fabric-api:fabric-api", version.ref = "fabric-api" }
+cloth-config-fabric = { module = "me.shedaniel.cloth:cloth-config-fabric", version.ref = "cloth-config-fabric" }
+modmenu-fabric = { module = "com.terraformersmc:modmenu", version.ref = "modmenu-fabric" }
+
+[plugins]
+neoforge-moddev = { id = "net.neoforged.moddev.legacyforge", version.ref = "neoforge-moddev" }
+forge-fgradle = { id = "net.minecraftforge.gradle", version.ref = "forge-fgradle" }
+fabric-loom = { id = "fabric-loom", version.ref = "fabric-loom" }
+curseforgegradle = { id = "net.darkhax.curseforgegradle", version.ref = "curseforgegradle" }
+minotaur = { id = "com.modrinth.minotaur", version.ref = "minotaur" }
+foojay-resolver = { id = "org.gradle.toolchains.foojay-resolver-convention", version.ref = "foojay-resolver" }
+mixin = { id = "org.spongepowered.mixin", version.ref = "mixin-gradle" }

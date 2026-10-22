@@ -1,0 +1,60 @@
+plugins {
+    id 'groovy-gradle-plugin'
+}
+
+repositories {
+    gradlePluginPortal()
+    mavenCentral()
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Fabric'
+                url = uri('https://maven.fabricmc.net')
+            }
+        }
+        forRepository {
+            mavenLocal()
+        }
+        filter {
+            includeGroupAndSubgroups('net.fabricmc')
+            includeGroup('fabric-loom')
+        }
+    }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Sponge'
+                url = uri('https://repo.spongepowered.org/repository/maven-public')
+            }
+        }
+        filter {
+            includeGroupAndSubgroups("org.spongepowered")
+        }
+    }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Forge'
+                url = uri("https://maven.minecraftforge.net")
+            }
+        }
+        filter {
+            includeGroupAndSubgroups("net.minecraftforge")
+        }
+    }
+}
+
+dependencies {
+    implementation plugin(libs.plugins.fabric.loom)
+    implementation plugin(libs.plugins.forge.fgradle)
+    implementation plugin(libs.plugins.neoforge.moddev)
+    implementation plugin(libs.plugins.curseforgegradle)
+    implementation plugin(libs.plugins.minotaur)
+    implementation plugin(libs.plugins.mixin)
+    implementation plugin(libs.plugins.foojay.resolver)
+    implementation libs.jspecify
+}
+
+static def plugin(Provider<PluginDependency> plugin) {
+    return plugin.map { it.pluginId + ":" + it.pluginId + ".gradle.plugin:" + it.version }
+}
