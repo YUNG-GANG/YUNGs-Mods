@@ -7,17 +7,40 @@ import org.gradle.api.internal.artifacts.DefaultModuleIdentifier;
 import org.gradle.api.internal.artifacts.dependencies.DefaultMinimalDependency;
 import org.gradle.api.internal.artifacts.dependencies.DefaultMutableVersionConstraint;
 import org.gradle.api.internal.provider.Providers;
+import org.gradle.api.plugins.ExtraPropertiesExtension;
 import org.gradle.api.provider.Provider;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.Locale;
 import java.util.NoSuchElementException;
+import java.util.Objects;
 
 @NullMarked
 public final class YungBuildUtils {
     private YungBuildUtils() {}
 
     public static final Attribute<String> LOADER_ATTRIBUTE = Attribute.of("io.github.mcgradleconventions.loader", String.class);
+    public static final String LOADER_PROPERTY = "com.yungnickyoung.build.loader";
+
+    public static void setLoaderName(final Project project, final String loader) {
+        project.getExtensions().getByType(ExtraPropertiesExtension.class).set(LOADER_PROPERTY, loader);
+    }
+
+    public static Provider<String> getLoaderName(final Project project) {
+        return project.provider(() -> {
+            var ext = project.getExtensions().getByType(ExtraPropertiesExtension.class);
+            return ext.has(LOADER_PROPERTY) ? Objects.toString(ext.get(LOADER_PROPERTY)) : null;
+        });
+    }
+
+    public static Provider<String> getVersionNumber(final Project project) {
+        return project.provider(() -> {
+            String mc = YungBuildUtils.getMinecraftVersion(project);
+            String loader = YungBuildUtils.getLoaderName(project).getOrNull();
+            String version = project.getProviders().gradleProperty("mod_version").get();
+            return loader == null ? "%s-%s".formatted(mc, version) : "%s-%s-%s".formatted(mc, loader, version);
+        });
+    }
 
     public static Project getLoaderProject(final Project project, final String loaderName) {
         return project.project(getLoaderProjectPath(project, loaderName));

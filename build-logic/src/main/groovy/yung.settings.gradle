@@ -5,13 +5,13 @@ plugins {
 dependencyResolutionManagement {
     versionCatalogs {
         libs {
-            from(files('gradle/libs.versions.toml'))
+            from(layout.settingsDirectory.files('../gradle/libs.versions.toml'))
         }
     }
 }
 
 gradle.beforeProject { project ->
-    def sharedProperties = files('gradle/shared.properties').singleFile;
+    def sharedProperties = project.rootProject.layout.files('../gradle/shared.properties').singleFile;
     if (sharedProperties.exists()) {
         def props = new Properties();
         props.load(sharedProperties.newInputStream())

@@ -14,11 +14,13 @@ pluginManagement {
             }
         }
     }
+    includeBuild '../build-logic'
 }
 
 plugins {
-    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+    id 'yung'
 }
 
-rootProject.name = 'paxi'
-include("Common", "Fabric", "NeoForge")
+rootProject.name = 'Paxi'
+includeBuild '../build-logic'
+includeBuild '../YUNGs-API'

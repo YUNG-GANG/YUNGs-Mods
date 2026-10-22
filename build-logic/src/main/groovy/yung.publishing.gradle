@@ -1,5 +1,4 @@
 plugins {
-    id 'signing'
     id 'maven-publish'
 }
 
@@ -7,44 +6,6 @@ publishing {
     publications {
         register('mavenJava', MavenPublication) {
             from components.java
-            pom {
-                name = "YUNG's API"
-                description = "A common API for YUNG's Minecraft mods"
-                url = 'https://github.com/yungnickyoung/YUNGs-Api'
-                scm {
-                    url = 'https://github.com/yungnickyoung/YUNGs-Api'
-                    connection = 'scm:git:git://github.com/yungnickyoung/YUNGs-Api.git'
-                    developerConnection = 'scm:git:ssh://git@github.com:yungnickyoung/YUNGs-Api.git'
-                }
-                licenses {
-                    license {
-                        name = 'GNU LGPLv3'
-                        url = 'https://github.com/yungnickyoung/YUNGs-Api/blob/forge/1.18/LICENSE'
-                        distribution = 'repo'
-                    }
-                }
-                developers {
-                    developer {
-                        name = 'YUNGNICKYOUNG'
-                        email = 'yungnickyoung@gmail.com'
-                    }
-                }
-            }
-        }
-    }
-    repositories {
-        maven {
-            url = 'https://oss.sonatype.org/service/local/staging/deploy/maven2/'
-            credentials {
-                username ossrhToken
-                password ossrhTokenPassword
-            }
         }
     }
 }
-
-// signing.keyId, signing.password, and signing.secretKeyRingFile are defined separately
-// in my global gradle.properties for protection
-//signing {
-///    sign publishing.publications
-//}

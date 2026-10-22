@@ -9,7 +9,10 @@ def minecraftVersion = YungBuildUtils.getMinecraftVersion(project);
 def javaVersion = YungBuildUtils.getJavaVersion(project);
 
 base {
-    version = "${minecraftVersion}-${project.version}"
+    version = "${minecraftVersion}-${project.mod_version}"
+}
+
+repositories {
 }
 
 java {
@@ -40,7 +43,7 @@ jar {
 
 processResources {
     def expandProps = [
-            'version'                      : project.version,
+            'version'                      : YungBuildUtils.getVersionNumber(project).get(),
             'group'                        : project.group,
             'java_version'                 : javaVersion,
             'mc_version'                   : minecraftVersion,

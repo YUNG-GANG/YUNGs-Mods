@@ -14,11 +14,13 @@ pluginManagement {
             }
         }
     }
+    includeBuild '../build-logic'
 }
 
 plugins {
-    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+    id 'yung'
 }
 
-rootProject.name = 'yungsextras'
-include("Common", "Fabric", "NeoForge")
+rootProject.name = 'YUNGs-Extras'
+includeBuild '../build-logic'
+includeBuild '../YUNGs-API'
