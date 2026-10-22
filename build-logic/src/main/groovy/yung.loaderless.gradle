@@ -1,0 +1,80 @@
+import com.yungnickyoung.build.YungBuildUtils
+
+plugins {
+    id 'yung.base'
+    id 'net.neoforged.moddev'
+}
+
+neoForge {
+    neoFormVersion = project.mc_version_neo_form
+    // Automatically enable AccessTransformers if the file exists
+    def at = file('src/main/resources/META-INF/accesstransformer.cfg')
+    if (at.exists()) {
+        accessTransformers.from(at.absolutePath)
+    }
+
+    parchment {
+        mappingsVersion = YungBuildUtils.getVersionString(project, 'parchment')
+        minecraftVersion = YungBuildUtils.getMinecraftVersion(project);
+    }
+}
+
+dependencies {
+    // fabric and neoforge both bundle mixin and mixinextras, so it is safe to use them in common
+    compileOnly YungBuildUtils.getLibrary(project, 'mixin')
+    compileOnly YungBuildUtils.getLibrary(project, 'asm-tree')
+    api YungBuildUtils.getLibrary(project, 'mixin-extras-common')
+    annotationProcessor YungBuildUtils.getLibrary(project, 'mixin-extras-common')
+
+    if (YungBuildUtils.needsYungsApi(project)) {
+        implementation YungBuildUtils.getYungsApi(project, 'Common')
+    }
+}
+
+configurations {
+    commonJava {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+    commonResources {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+    commonGeneratedResources {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+}
+
+sourceSets {
+    generated {
+        resources {
+            srcDir 'src/generated/resources'
+        }
+    }
+}
+
+artifacts {
+    commonJava sourceSets.main.java.sourceDirectories.singleFile
+    commonResources sourceSets.main.resources.sourceDirectories.singleFile
+    commonGeneratedResources sourceSets.generated.resources.sourceDirectories.singleFile
+}
+
+// Implement mcgradleconventions loader attribute
+def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
+['apiElements', 'runtimeElements', 'sourcesElements', 'javadocElements'].each { variant ->
+    configurations.named(variant) {
+        attributes {
+            attribute(loaderAttribute, 'common')
+        }
+    }
+}
+sourceSets.configureEach {
+    [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName].each { variant->
+        configurations.named(variant) {
+            attributes {
+                attribute(loaderAttribute, 'common')
+            }
+        }
+    }
+}

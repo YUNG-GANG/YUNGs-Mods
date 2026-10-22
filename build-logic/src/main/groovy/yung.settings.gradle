@@ -1,0 +1,31 @@
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention'
+}
+
+dependencyResolutionManagement {
+    versionCatalogs {
+        libs {
+            from(layout.settingsDirectory.files('../gradle/libs.versions.toml'))
+        }
+    }
+}
+
+gradle.beforeProject { project ->
+    def sharedProperties = project.rootProject.layout.files('../gradle/shared.properties').singleFile;
+    if (sharedProperties.exists()) {
+        def props = new Properties();
+        props.load(sharedProperties.newInputStream())
+        for (prop in props) {
+            project.ext["${prop.key}"] = prop.value
+        }
+    }
+}
+
+['Common', 'Fabric', 'NeoForge', 'Forge'].forEach { loader ->
+    def loaderDir = new File(rootDir, loader);
+    if (loaderDir.exists()) {
+        def projName = "${rootProject.name}-${loader}";
+        include projName
+        project(":${projName}").projectDir = loaderDir
+    }
+}

@@ -1,0 +1,93 @@
+import com.yungnickyoung.build.YungBuildUtils
+import com.yungnickyoung.build.YungPublishUtils
+
+plugins {
+    id 'yung.loader'
+    id 'fabric-loom'
+    id 'net.darkhax.curseforgegradle'
+    id 'com.modrinth.minotaur'
+}
+
+YungBuildUtils.setLoaderName(project, "Fabric");
+
+repositories {
+    maven { url 'https://maven.shedaniel.me/' }
+    maven { url 'https://maven.terraformersmc.com/releases/' }
+}
+
+dependencies {
+    minecraft YungBuildUtils.getLibrary(project, 'minecraft')
+    mappings loom.layered {
+        officialMojangMappings()
+        parchment("org.parchmentmc.data:parchment-${YungBuildUtils.getMinecraftVersion(project)}:${YungBuildUtils.getVersionString(project, 'parchment')}@zip")
+    }
+
+    modImplementation YungBuildUtils.getLibrary(project, 'fabric-loader')
+    modImplementation YungBuildUtils.getLibrary(project, 'fabric-api')
+
+    // Reflections
+    def reflections = YungBuildUtils.getLibrary(project, 'reflections')
+    implementation(reflections)
+    include(reflections)
+    def javassist = YungBuildUtils.getLibrary(project, 'javassist')
+    implementation(javassist)
+    include(javassist)
+
+    // ClothConfig
+    modImplementation YungBuildUtils.getLibrary(project, 'cloth-config-fabric')
+
+    // ModMenu
+    modImplementation (YungBuildUtils.getLibrary(project, 'modmenu-fabric')) { transitive = false }
+
+    if (YungBuildUtils.needsYungsApi(project)) {
+        modImplementation YungBuildUtils.getYungsApi(project, 'Fabric')
+    }
+}
+
+loom {
+    def aw = YungBuildUtils.getLoaderProject(project, 'Common').file("src/main/resources/${project.mod_id}.accesswidener")
+    if (aw.exists()) {
+        accessWidenerPath.set(aw)
+    }
+    runs {
+        client {
+            client()
+            setConfigName('Fabric Client')
+            ideConfigGenerated(true)
+            runDir('runs/client')
+        }
+        server {
+            server()
+            setConfigName('Fabric Server')
+            ideConfigGenerated(true)
+            runDir('runs/server')
+        }
+    }
+}
+
+// Implement mcgradleconventions loader attribute
+def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
+['apiElements', 'runtimeElements', 'sourcesElements', 'javadocElements', 'includeInternal', 'modCompileClasspath'].each { variant ->
+    configurations.named(variant) {
+        attributes {
+            attribute(loaderAttribute, 'fabric')
+        }
+    }
+}
+sourceSets.configureEach {
+    [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName].each { variant->
+        configurations.named(variant) {
+            attributes {
+                attribute(loaderAttribute, 'fabric')
+            }
+        }
+    }
+}
+
+YungPublishUtils.setupCurseforgePublishing(project, project.curseforge_project_id_fabric) { cf ->
+    cf.addRequirement('fabric-api')
+}
+
+YungPublishUtils.setupModrinthPublishing(project, project.modrinth_project_id) { mr ->
+    mr.required.project 'fabric-api'
+}

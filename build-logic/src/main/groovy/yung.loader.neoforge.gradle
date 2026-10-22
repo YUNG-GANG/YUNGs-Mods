@@ -1,0 +1,88 @@
+import com.yungnickyoung.build.YungBuildUtils
+import com.yungnickyoung.build.YungPublishUtils
+
+plugins {
+    id 'yung.loader'
+    id 'net.neoforged.moddev'
+    id 'net.darkhax.curseforgegradle'
+    id 'com.modrinth.minotaur'
+}
+
+YungBuildUtils.setLoaderName(project, "NeoForge");
+
+dependencies {
+    implementation YungBuildUtils.getLibrary(project, 'neoforge')
+
+    if (YungBuildUtils.needsYungsApi(project)) {
+        implementation YungBuildUtils.getYungsApi(project, 'NeoForge')
+    }
+}
+
+neoForge {
+    version = YungBuildUtils.getVersionString(project, 'neoforge')
+
+    parchment {
+        mappingsVersion = YungBuildUtils.getVersionString(project, 'parchment')
+        minecraftVersion = YungBuildUtils.getMinecraftVersion(project);
+    }
+
+    // Automatically enable neoforge AccessTransformers if the file exists
+    def at = YungBuildUtils.getLoaderProject(project, 'Common').file('src/main/resources/META-INF/accesstransformer.cfg')
+    if (at.exists()) {
+        accessTransformers.from(at.absolutePath)
+    }
+    runs {
+        configureEach {
+            systemProperty('neoforge.enabledGameTestNamespaces', mod_id)
+            ideName = "NeoForge ${it.name.capitalize()} (${project.path})" // Unify the run config names with fabric
+        }
+        client {
+            client()
+            gameDirectory = this.mkdir(this.file('runs/client'))
+        }
+        data {
+            clientData()
+            gameDirectory = this.mkdir(this.file('runs/data'))
+            // DataGen can be run by - "./gradlew :neoforge:runData" in Terminal.
+            // Specify the modid for data generation, where to output the resulting resource, and where to look for existing resources.
+            programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+        server {
+            server()
+            this.file('runs/server')
+            gameDirectory = this.mkdir(this.file('runs/server'))
+        }
+    }
+    mods {
+        "${project.mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+// Implement mcgradleconventions loader attribute
+def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
+['apiElements', 'runtimeElements', 'sourcesElements', 'javadocElements'].each { variant ->
+    configurations.named(variant) {
+        attributes {
+            attribute(loaderAttribute, 'neoforge')
+        }
+    }
+}
+sourceSets.configureEach {
+    [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName, it.getTaskName(null, 'jarJar')].each { variant ->
+        configurations.named(variant) {
+            attributes {
+                attribute(loaderAttribute, 'neoforge')
+            }
+        }
+    }
+}
+
+YungPublishUtils.setupCurseforgePublishing(project, project.curseforge_project_id_neoforge) { cf ->
+    cf.addModLoader('neoforge')
+}
+
+YungPublishUtils.setupModrinthPublishing(project, project.modrinth_project_id) { }
