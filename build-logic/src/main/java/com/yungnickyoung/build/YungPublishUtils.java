@@ -10,8 +10,6 @@ import org.gradle.api.tasks.bundling.AbstractArchiveTask;
 import org.gradle.jvm.tasks.Jar;
 import org.jspecify.annotations.NullMarked;
 
-import java.util.Objects;
-
 @NullMarked
 public final class YungPublishUtils {
     private YungPublishUtils() {}
@@ -54,13 +52,12 @@ public final class YungPublishUtils {
             task.notCompatibleWithConfigurationCache("Uploading not compatible with configuration cache");
 
             task.apiToken = project.getProviders().gradleProperty("curseforgeApiKey");
-            task.debugMode = true;
             var mainFile = task.upload(projectId, tasks.named("jar", Jar.class).map(AbstractArchiveTask::getArchiveFile).get());
             mainFile.displayName = project.provider(() -> "[%s] %s v%s%s".formatted(
                     YungBuildUtils.getMinecraftVersion(project),
                     project.getProviders().gradleProperty("mod_full_name").get(),
                     project.getProviders().gradleProperty("mod_version").get(),
-                    YungBuildUtils.getLoaderName(project).map(l -> "("+l+")").orElse("")));
+                    YungBuildUtils.getLoaderName(project).map(l -> " ("+l+")").orElse("").get()));
             mainFile.releaseType = "release";
             for (var version : compatibleVersions) {
                 mainFile.addGameVersion(version);
@@ -68,6 +65,7 @@ public final class YungPublishUtils {
             mainFile.addEnvironment("client", "server");
             mainFile.changelogType = "markdown";
             mainFile.changelog = getChangelog(project);
+            task.debugMode = isReleaseSuppressed(project);
             configure.execute(mainFile);
         });
     }
@@ -85,7 +83,7 @@ public final class YungPublishUtils {
         mr.getVersionName().set(project.provider(() -> "[%s] v%s%s".formatted(
                 YungBuildUtils.getMinecraftVersion(project),
                 project.getProviders().gradleProperty("mod_version").get(),
-                YungBuildUtils.getLoaderName(project).map(l -> "("+l+")").orElse(""))));
+                YungBuildUtils.getLoaderName(project).map(l -> " ("+l+")").orElse("").get())));
         mr.getVersionNumber().set(YungBuildUtils.getVersionNumber(project));
         mr.getVersionType().set("release");
         mr.getUploadFile().set(tasks.named("jar"));
@@ -93,16 +91,19 @@ public final class YungPublishUtils {
         for (var version : compatibleVersions) {
             mr.gameVersions.add(version);
         }
-        mr.getDebugMode().set(true);
+        mr.getDebugMode().set(isReleaseSuppressed(project));
         configure.execute(mr);
         tasks.named("modrinth", task -> task.dependsOn(tasks.named("jar")));
     }
 
+    private static boolean isReleaseSuppressed(final Project project) {
+        return !project.getRootProject().getLayout().getProjectDirectory().file("allow_release").getAsFile().exists();
+    }
+
     private static Provider<String> getChangelog(final Project project) {
         return project.getProviders()
-                .fileContents(project.getLayout().getProjectDirectory().file(project.provider(() -> "../CHANGELOG.md")))
+                .fileContents(project.getRootProject().getLayout().getProjectDirectory().file(project.provider(() -> "CHANGELOG.md")))
                 .getAsText()
                 .orElse("No changelog provided");
     }
-
 }
