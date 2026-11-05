@@ -2,6 +2,11 @@
 
 YUNG's mods are all in subprojects here.
 
+## Initial Setup
+
+In order for the other projects to load, you will need YUNG's API to be published to your mavenlocal. To do this, first
+[focus](#focus) on `YUNGs-API`, and run the `publishToMavenLocal` Gradle task.
+
 ## Scripts
 
 There are a couple of scripts to manage the repo in gradle/scripts. With a modern (Java 25+) JDK, you can run them.
