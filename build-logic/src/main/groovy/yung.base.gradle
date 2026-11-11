@@ -8,6 +8,12 @@ plugins {
 def minecraftVersion = YungBuildUtils.getMinecraftVersion(project);
 def javaVersion = YungBuildUtils.getJavaVersion(project);
 
+['Fabric', 'NeoForge', 'Forge'].forEach {
+    if (project.name.contains(it)) {
+        YungBuildUtils.setLoaderName(project, it);
+    }
+}
+
 base {
     version = "${minecraftVersion}-${project.mod_version}"
 }
