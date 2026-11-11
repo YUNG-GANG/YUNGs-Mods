@@ -22,6 +22,19 @@ public final class YungBuildUtils {
     public static final Attribute<String> LOADER_ATTRIBUTE = Attribute.of("io.github.mcgradleconventions.loader", String.class);
     public static final String LOADER_PROPERTY = "com.yungnickyoung.build.loader";
 
+    public static void setupRootBuild(final Project rootProject) {
+        rootProject.getTasks().register("build", task -> {
+            for (var subProject : rootProject.getSubprojects()) {
+                var subTask = subProject.getTasks().findByName("build");
+                if (subTask != null) {
+                    task.dependsOn(subTask);
+                }
+            }
+            task.setGroup("build");
+            task.setDescription("Build all subprojects");
+        });
+    }
+
     public static void setLoaderName(final Project project, final String loader) {
         project.getExtensions().getByType(ExtraPropertiesExtension.class).set(LOADER_PROPERTY, loader);
     }
