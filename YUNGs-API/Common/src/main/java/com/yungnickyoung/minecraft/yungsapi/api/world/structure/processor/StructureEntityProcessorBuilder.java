@@ -8,7 +8,6 @@ import com.mojang.serialization.*;
 import com.yungnickyoung.minecraft.yungsapi.services.Services;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityEquipment;
@@ -73,6 +72,7 @@ import java.util.stream.Stream;
  * </p>
  * <ul>
  *     <li>{@link #createArmorStandProcessor(Function, Function, Function, Function)}</li>
+ *     <li>{@link #createBasicItemFrameProcessor(Function)}</li>
  *     <li>{@link #createItemFrameProcessor(Function)}</li>
  * </ul>
  *
@@ -344,12 +344,12 @@ public final class StructureEntityProcessorBuilder<F> implements App<StructureEn
     }
 
     /**
-     * Create a StructureEntityProcessorBuilder which gives Item Frames randomized items based on their original item,
+     * Create a StructureEntityProcessorBuilder which gives Item Frames randomized itemstacks based on their original item,
      * fixes their NBT block position (which fixes logspam), and gives them random rotation.
      * @param map   the mapping from original item to random new item
      * @return  the builder
      */
-    public static StructureEntityProcessorBuilder<Processor> createItemFrameProcessor(Function<Item, Function<RandomSource, Item>> map) {
+    public static StructureEntityProcessorBuilder<Processor> createItemFrameProcessor(Function<Item, Function<RandomSource, Optional<ItemStackTemplate>>> map) {
         return seq(
                 guard(
                         onlyIf(is(EntityType.ITEM_FRAME)),
@@ -359,16 +359,23 @@ public final class StructureEntityProcessorBuilder<F> implements App<StructureEn
                                         .filter(i -> i != Items.AIR)
                         ).apply(instance, lootFunc -> (_, _, _, globalEntityInfo, structurePlaceSettings) -> {
                             RandomSource random = structurePlaceSettings.getRandom(globalEntityInfo.blockPos);
-                            Item item = lootFunc.apply(random);
-                            if (item == Items.AIR) {
-                                return _ -> {};
-                            }
-                            return valueOutput -> {
-                                valueOutput.child("Item").store("id", Identifier.CODEC, item.builtInRegistryHolder().key().identifier());
-                            };
+                            var item = lootFunc.apply(random);
+                            return item.<Consumer<ValueOutput>>map(ist -> valueOutput -> {
+                                valueOutput.store("Item", ItemStackTemplate.CODEC, ist);
+                            }).orElse(_ -> {});
                         }))),
                 createBlockPosFixProcessor(),
                 createRandomItemStackRotationProcessor());
+    }
+
+    /**
+     * Create a StructureEntityProcessorBuilder which gives Item Frames randomized items based on their original item,
+     * fixes their NBT block position (which fixes logspam), and gives them random rotation.
+     * @param map   the mapping from original item to random new item
+     * @return  the builder
+     */
+    public static StructureEntityProcessorBuilder<Processor> createBasicItemFrameProcessor(Function<Item, Function<RandomSource, Item>> map) {
+        return createItemFrameProcessor(item -> rand -> Optional.of(map.apply(item).apply(rand)).filter(i -> i != Items.AIR).map(ItemStackTemplate::new));
     }
 
     /**
