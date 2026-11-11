@@ -8,8 +8,6 @@ plugins {
     id 'com.modrinth.minotaur'
 }
 
-YungBuildUtils.setLoaderName(project, "NeoForge");
-
 dependencies {
     implementation YungBuildUtils.getLibrary(project, 'neoforge')
 
