@@ -2,6 +2,18 @@
 
 YUNG's mods are all in subprojects here.
 
+## Setup
+
+Just open the project in IntelliJ. You can [focus](#focus) on only certain projects if you want.
+
+Changes made in YUNGs-API will automatically be propagated to other projects, so you don't have to do any mavenlocal publishing.
+
+IntelliJ might trip up and not load some Minecraft classes when you first open a project. You can fix this by running a build
+for the project you're working on:
+```shell
+gradlew :YUNGs-Better-Caves:build
+```
+
 ## Scripts
 
 There are a couple of scripts to manage the repo in gradle/scripts. With a modern (Java 25+) JDK, you can run them.
@@ -17,7 +29,7 @@ java gradle/scripts/Focus.java Paxi Travelers-Titles
 Once you're done, call it again with no args to activate all projects again:
 ```shell
 # you will probably have to click 'Sync All Gradle Projects' in your IDE afterwards
-java gradle/scripts/Focus.java Paxi Travelers-Titles
+java gradle/scripts/Focus.java
 ```
 
 ### Release
