@@ -1,3 +1,5 @@
 import com.yungnickyoung.build.YungPublishUtils
+import com.yungnickyoung.build.YungBuildUtils
 
 YungPublishUtils.setupRootPublishing(project);
+YungBuildUtils.setupRootBuild(project);
