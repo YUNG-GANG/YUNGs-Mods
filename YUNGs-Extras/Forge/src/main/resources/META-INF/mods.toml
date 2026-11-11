@@ -1,7 +1,7 @@
 modLoader="javafml" #mandatory
 loaderVersion="[46,)"
 license="LGPLv3"
-issueTrackerURL="https://github.com/yungnickyoung/YUNGs-Extras/issues"
+issueTrackerURL="https://github.com/yungnickyoung/YUNGs-Mods/issues"
 
 [[mods]]
     modId="${mod_id}"

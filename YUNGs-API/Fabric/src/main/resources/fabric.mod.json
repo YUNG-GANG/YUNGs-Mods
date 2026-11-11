@@ -10,8 +10,8 @@
   "contact": {
     "homepage": "https://www.curseforge.com/minecraft/mc-mods/yungs-api-fabric",
     "discord": "discord.gg/rns3beq",
-    "sources": "https://github.com/yungnickyoung/YUNGs-Api",
-    "issues": "https://github.com/yungnickyoung/YUNGs-Api/issues"
+    "sources": "https://github.com/yungnickyoung/YUNGs-Mods",
+    "issues": "https://github.com/yungnickyoung/YUNGs-Mods/issues"
   },
   "license": "LGPLv3",
   "icon": "icon.png",

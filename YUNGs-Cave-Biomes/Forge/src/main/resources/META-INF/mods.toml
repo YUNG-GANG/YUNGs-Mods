@@ -1,7 +1,7 @@
 modLoader="javafml" #mandatory
 loaderVersion="[46,)"
 license="All Rights Reserved"
-issueTrackerURL="https://github.com/yungnickyoung/YUNGs-Cave-Biomes/issues"
+issueTrackerURL="https://github.com/yungnickyoung/YUNGs-Mods/issues"
 
 [[mods]]
     modId="${mod_id}"
