@@ -79,7 +79,7 @@ dependencies {
     annotationProcessor(YungBuildUtils.getLibrary(project, 'mixin-extras-forge'))
     implementation(YungBuildUtils.getLibrary(project, 'mixin-extras-forge'))
     jarJar(YungBuildUtils.getLibrary(project, 'mixin-extras-forge')) {
-        jarJar.ranged(it, "[${YungBuildUtils.getVersionString(project, "mixin-extras-forge")},)")
+        jarJar.ranged(it, "[${YungBuildUtils.getVersionString(project, "mixin-extras")},)")
     }
 
     if (YungBuildUtils.needsYungsApi(project)) {
