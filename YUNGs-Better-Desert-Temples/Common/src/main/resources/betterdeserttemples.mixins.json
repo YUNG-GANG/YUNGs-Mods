@@ -7,7 +7,6 @@
   "mixins": [
     "accessor.ChunkGeneratorStructureStateAccessor",
     "DisableVanillaPyramidsMixin",
-    "LocateVanillaPyramidCommandMixin",
     "PharaohKilledMixin",
     "ServerLevelMixin",
     "ServerPlayerTickMixin",

@@ -5,7 +5,6 @@
   "refmap": "betterfortresses.refmap.json",
   "mixins": [
     "DisableVanillaFortressesMixin",
-    "LocateVanillaFortressCommandMixin",
     "NoBasaltColumnsInStructuresMixin",
     "NoDeltasInStructuresMixin",
     "accessor.StructureManagerAccessor",
