@@ -5,8 +5,7 @@
   "refmap": "betterfortresses.refmap.json",
   "mixins": [
     "DisableVanillaFortressesMixin",
-    "FixMobSpawningMixin",
-    "LocateVanillaFortressCommandMixin"
+    "FixMobSpawningMixin"
   ],
   "injectors": {
     "defaultRequire": 1
