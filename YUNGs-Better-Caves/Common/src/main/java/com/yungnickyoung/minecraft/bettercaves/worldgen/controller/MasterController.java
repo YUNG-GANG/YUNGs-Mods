@@ -5,6 +5,7 @@ import com.yungnickyoung.minecraft.bettercaves.duck.ILiquidRegionsProvider;
 import com.yungnickyoung.minecraft.bettercaves.worldgen.BetterCavesWorldCarverConfig;
 import com.yungnickyoung.minecraft.bettercaves.worldgen.layer.CaveLayer;
 import com.yungnickyoung.minecraft.bettercaves.worldgen.layer.CavernLayer;
+import com.yungnickyoung.minecraft.bettercaves.worldgen.liquidregion.LiquidRegions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
@@ -45,11 +46,19 @@ public class MasterController {
             return false; // Chunk has already been carved
         }
 
-        var liquidRegions = ((ILiquidRegionsProvider)aquifer).bettercaves$getLiquidRegions();
-        int[][] surfaceAltitudes = getSurfaceAltitudes(chunkAccess);
+        LiquidRegions liquidRegions;
+        if (!(aquifer instanceof ILiquidRegionsProvider liquidRegionsProvider)) {
+            liquidRegions = null;
+        } else {
+            liquidRegions = liquidRegionsProvider.bettercaves$getLiquidRegions();
+        }
+
         BlockState[][] liquidBlocks = liquidRegions != null
-                ? liquidRegions.getOrCreateLiquidBlocksForChunk(chunkAccess.getPos()).liquidBlocks()
-                : new BlockState[16][16];
+                                      ? liquidRegions.getOrCreateLiquidBlocksForChunk(chunkAccess.getPos())
+                                              .liquidBlocks()
+                                      : new BlockState[16][16];
+
+        int[][] surfaceAltitudes = getSurfaceAltitudes(chunkAccess);
 
         // Carve chunk
         caveLayers.forEach(caveLayer -> caveLayer.carveChunk(chunkAccess, surfaceAltitudes, liquidBlocks, biomeProvider, carvingMask, aquifer));
