@@ -10,7 +10,11 @@ import com.yungnickyoung.minecraft.betterjungletemples.world.processor.FireballD
 import com.yungnickyoung.minecraft.betterjungletemples.world.processor.PillarProcessor;
 import com.yungnickyoung.minecraft.betterjungletemples.world.processor.TorchProcessor;
 import com.yungnickyoung.minecraft.yungsapi.api.autoregister.AutoRegister;
+import com.yungnickyoung.minecraft.yungsapi.api.world.structure.processor.StructureEntityProcessorBuilder;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
+
+import static com.yungnickyoung.minecraft.yungsapi.api.world.structure.processor.StructureEntityProcessorBuilder.*;
 
 @AutoRegister(BetterJungleTemplesCommon.MOD_ID)
 public class StructureProcessorTypeModule {
@@ -36,5 +40,8 @@ public class StructureProcessorTypeModule {
     public static StructureProcessorType<BlastFurnaceProcessor> BLAST_FURNACE_PROCESSOR = () -> BlastFurnaceProcessor.CODEC;
 
     @AutoRegister("item_frame_processor")
-    public static StructureProcessorType<?> ITEM_FRAME_PROCESSOR = () -> Services.PROCESSORS.itemFrameProcessorCodec();
+    public static StructureProcessorType<?> ITEM_FRAME_PROCESSOR = build(
+            guard(
+                    onlyIf(is(EntityType.ITEM_FRAME).or(is(EntityType.GLOW_ITEM_FRAME))),
+                    createBlockPosFixProcessor()));
 }

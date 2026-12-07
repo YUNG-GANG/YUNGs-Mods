@@ -1,9 +1,12 @@
 package com.yungnickyoung.minecraft.betterstrongholds.module;
 
 import com.yungnickyoung.minecraft.betterstrongholds.BetterStrongholdsCommon;
-import com.yungnickyoung.minecraft.betterstrongholds.services.Services;
+import com.yungnickyoung.minecraft.betterstrongholds.world.ArmorStandChances;
+import com.yungnickyoung.minecraft.betterstrongholds.world.ItemFrameChances;
 import com.yungnickyoung.minecraft.betterstrongholds.world.processor.*;
 import com.yungnickyoung.minecraft.yungsapi.api.autoregister.AutoRegister;
+import com.yungnickyoung.minecraft.yungsapi.api.world.structure.processor.StructureEntityProcessorBuilder;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 
@@ -31,8 +34,21 @@ public class StructureProcessorTypeModule {
     public static StructureProcessorType<EndPortalFrameProcessor> END_PORTAL_FRAME_PROCESSOR = () -> EndPortalFrameProcessor.CODEC;
 
     @AutoRegister("armorstand_processor")
-    public static StructureProcessorType<StructureProcessor> ARMORSTAND_PROCESSOR = () -> Services.PROCESSORS.armorStandProcessorCodec();
+    public static StructureProcessorType<StructureProcessor> ARMORSTAND_PROCESSOR = StructureEntityProcessorBuilder.build(StructureEntityProcessorBuilder.createArmorStandProcessor(
+            key -> key == Items.DIAMOND_HELMET ? ArmorStandChances.get()::getRareBoots : ArmorStandChances.get()::getCommonBoots,
+            key -> key == Items.DIAMOND_HELMET ? ArmorStandChances.get()::getRareLeggings : ArmorStandChances.get()::getCommonLeggings,
+            key -> key == Items.DIAMOND_HELMET ? ArmorStandChances.get()::getRareChestplate : ArmorStandChances.get()::getCommonChestplate,
+            key -> key == Items.DIAMOND_HELMET ? ArmorStandChances.get()::getRareHelmet : ArmorStandChances.get()::getCommonHelmet
+    ));
 
     @AutoRegister("itemframe_processor")
-    public static StructureProcessorType<StructureProcessor> ITEMFRAME_PROCESSOR = () -> Services.PROCESSORS.itemFrameProcessorCodec();
+    public static StructureProcessorType<StructureProcessor> ITEMFRAME_PROCESSOR = StructureEntityProcessorBuilder.build(StructureEntityProcessorBuilder.createBasicItemFrameProcessor(key -> {
+        if (key == Items.IRON_SWORD) {
+            return ItemFrameChances.get()::getArmouryItem;
+        } else if (key == Items.BREAD) {
+            return ItemFrameChances.get()::getStorageItem;
+        } else {
+            return _ -> Items.AIR;
+        }
+    }));
 }
