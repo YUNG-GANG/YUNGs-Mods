@@ -32,6 +32,20 @@ Once you're done, call it again with no args to activate all projects again:
 java gradle/scripts/Focus.java
 ```
 
+### Bump
+
+The bump script increments the version number of a mod.
+
+```shell
+java gradle/scripts/Bump.java Paxi
+```
+
+By default, it will create a commit. You can override this by passing the `--no-commit` option:
+
+```shell
+java gradle/scripts/Bump.java --no-commit Paxi
+```
+
 ### Release
 
 The release script is for publishing releases to Modrinth and Curseforge.
