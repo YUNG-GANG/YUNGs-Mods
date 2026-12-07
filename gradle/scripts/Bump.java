@@ -100,7 +100,7 @@ void main(String[] args) throws IOException, InterruptedException {
         }
     }
 
-    if (!actualArgs.noCommit() && eval(Path.of("."), "git", "status", "--porcelain").stream().anyMatch(line -> !line.startsWith("?"))) {
+    if (!actualArgs.noCommit() && eval(Path.of("."), "git", "status", "--porcelain").stream().anyMatch(line -> !line.startsWith("?") && !line.startsWith(" "))) {
         IO.println("There are staged changes. Unstage, stash, or commit them.");
         return;
     }
@@ -180,6 +180,7 @@ void main(String[] args) throws IOException, InterruptedException {
         if (proj.equals("YUNGs-API")) {
             run(dir, true, "git", "add", "../gradle/libs.versions.toml");
         }
-        run(dir, false, "git", "commit", "-m", "%s: v%s.".formatted(proj, projectNewVersions.get(proj)));
+        String compactProjectName = proj.replaceFirst("^YUNGs-(Better-)?", "");
+        run(dir, false, "git", "commit", "-m", "%s: v%s.".formatted(compactProjectName, projectNewVersions.get(proj)));
     }
 }
