@@ -3,83 +3,67 @@ import com.yungnickyoung.build.YungPublishUtils
 
 plugins {
     id 'yung.loader'
-    id 'net.minecraftforge.gradle'
+    id 'net.neoforged.moddev.legacyforge'
     id 'net.darkhax.curseforgegradle'
     id 'com.modrinth.minotaur'
-    id 'org.spongepowered.mixin'
 }
 
 YungBuildUtils.setLoaderName(project, "Forge");
 
-jarJar.enable()
-
-minecraft {
-    mappings channel: 'official', version: YungBuildUtils.getMinecraftVersion(project)
-
-    copyIdeResources = true //Calls processResources when in dev
-
-    reobf = true
+legacyForge {
+    version = "${YungBuildUtils.getMinecraftVersion(project)}-${YungBuildUtils.getVersionString(project, "forge")}"
 
     def at = file('src/main/resources/META-INF/accesstransformer.cfg')
     if (at.exists()) {
-        accessTransformer = at
+        accessTransformers.from(at.absolutePath)
+    }
+
+    validateAccessTransformers = true
+
+    parchment {
+        mappingsVersion = YungBuildUtils.getVersionString(project, 'parchment')
+        minecraftVersion = YungBuildUtils.getMinecraftVersion(project);
     }
 
     runs {
+        configureEach {
+            ideName = "Forge ${it.name.capitalize()} (${project.path})" // Unify the run config names with fabric
+        }
         client {
-            workingDirectory file('runs/client')
-            ideaModule "${rootProject.name}.${project.name}.main"
-            taskName 'Client'
-            property 'mixin.env.remapRefMap', 'true'
-            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
-            mods {
-                modClientRun {
-                    source sourceSets.main
-                }
-            }
+            client()
+            gameDirectory = this.mkdir(this.file('runs/client'))
         }
-
-        server {
-            workingDirectory file('runs/server')
-            ideaModule "${rootProject.name}.${project.name}.main"
-            taskName 'Server'
-            property 'mixin.env.remapRefMap', 'true'
-            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
-            mods {
-                modServerRun {
-                    source sourceSets.main
-                }
-            }
-        }
-
         data {
-            workingDirectory file('runs/data')
-            ideaModule "${rootProject.name}.${project.name}.main"
-            args '--mod', mod_id, '--all', '--output', file('src/generated/resources/'), '--existing', file('src/main/resources/')
-            taskName 'Data'
-            property 'mixin.env.remapRefMap', 'true'
-            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
-            mods {
-                modDataRun {
-                    source sourceSets.main
-                }
-            }
+            clientData()
+            gameDirectory = this.mkdir(this.file('runs/data'))
+            // DataGen can be run by - "./gradlew :neoforge:runData" in Terminal.
+            // Specify the modid for data generation, where to output the resulting resource, and where to look for existing resources.
+            programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+        server {
+            server()
+            this.file('runs/server')
+            gameDirectory = this.mkdir(this.file('runs/server'))
+        }
+    }
+    mods {
+        "${project.mod_id}" {
+            sourceSet sourceSets.main
         }
     }
 }
 
-tasks.build.dependsOn(tasks.jarJar)
-
 sourceSets.main.resources.srcDir 'src/generated/resources'
 
 dependencies {
-    minecraft "net.minecraftforge:forge:${YungBuildUtils.getMinecraftVersion(project)}-${YungBuildUtils.getVersionString(project, "forge")}"
     annotationProcessor "org.spongepowered:mixin:${YungBuildUtils.getVersionString(project, "mixin")}:processor"
 
-    annotationProcessor(YungBuildUtils.getLibrary(project, 'mixin-extras-forge'))
+    annotationProcessor(YungBuildUtils.getLibrary(project, 'mixin-extras-common'))
     implementation(YungBuildUtils.getLibrary(project, 'mixin-extras-forge'))
     jarJar(YungBuildUtils.getLibrary(project, 'mixin-extras-forge')) {
-        jarJar.ranged(it, "[${YungBuildUtils.getVersionString(project, "mixin-extras")},)")
+        version {
+            strictly "[${YungBuildUtils.getVersionString(project, "mixin-extras")},)"
+        }
     }
 
     if (YungBuildUtils.needsYungsApi(project)) {
@@ -92,29 +76,19 @@ dependencies {
     implementation('net.sf.jopt-simple:jopt-simple:5.0.4') { version { strictly '5.0.4' } }
 }
 
-// Forge no longer uses reobf task which previously automatically added MixinConfigs to the manifest,
-// so we have to do it manually.
 jar {
     manifest {
         attributes([
-                'MixinConfigs': "${mod_id}.mixins.json,${mod_id}_forge.mixins.json",
+                'MixinConfigs': "${mod_id}.mixins.json${file("src/main/resources/${project.mod_id}_forge.mixins.json").exists() ? ",${mod_id}_forge.mixins.json" : ""}",
         ])
     }
 }
 
 mixin {
-    config "${project.mod_id}.mixins.json"
-    config "${project.mod_id}_forge.mixins.json"
-}
-
-// Merge the resources and classes into the same directory.
-// This is done because java expects modules to be in a single directory.
-// And if we have it in multiple we have to do performance intensive hacks like having the UnionFileSystem
-// This will eventually be migrated to ForgeGradle so modders don't need to manually do it. But that is later.
-sourceSets.each {
-    def dir = layout.buildDirectory.dir("sourcesSets/$it.name")
-    it.output.resourcesDir = dir
-    it.java.destinationDirectory = dir
+    add project(":${rootProject.name}-Common").sourceSets.main, "${project.mod_id}.refmap.json"
+    if (file("src/main/resources/${project.mod_id}_forge.mixins.json").exists()) {
+        config "${project.mod_id}_forge.mixins.json"
+    }
 }
 
 // Implement mcgradleconventions loader attribute

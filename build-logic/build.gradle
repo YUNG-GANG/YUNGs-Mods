@@ -46,7 +46,6 @@ repositories {
 
 dependencies {
     implementation plugin(libs.plugins.fabric.loom)
-    implementation plugin(libs.plugins.forge.fgradle)
     implementation plugin(libs.plugins.neoforge.moddev)
     implementation plugin(libs.plugins.curseforgegradle)
     implementation plugin(libs.plugins.minotaur)
