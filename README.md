@@ -31,6 +31,20 @@ Once you're done, call it again with no args to activate all projects again:
 java gradle/scripts/Focus.java
 ```
 
+### Bump
+
+The bump script increments the version number of a mod.
+
+```shell
+java gradle/scripts/Bump.java Paxi
+```
+
+By default, it will create a commit. You can override this by passing the `--no-commit` option:
+
+```shell
+java gradle/scripts/Bump.java --no-commit Paxi
+```
+
 ### Release
 
 The release script is for publishing releases to Modrinth and Curseforge.
@@ -62,3 +76,17 @@ You should use the [release script](#release) to publish new releases. However, 
 - Create a file called `allow_release` in the project you wish to publish
 - Run the `publishCurseAndModrinth` task in the project
 - Delete the file again!
+
+## Conventions
+
+Commit messages should start with their scope, like this:
+```
+API: make createItemFrameProcessor take in ItemStackTemplates, add createBasicItemFrameProcessor for old behaviour
+```
+
+Usually this scope can be written as the project name (including `build-logic`!).
+As some mod names are long, you can drop the 'YUNGs' or 'YUNGs-Better' prefix.
+If a commit includes code changes to all mods, the scope is `Mods`.
+If a commit is general (e.g. changes to README, gitignore files, or to the scripts described above), you can omit the scope.
+
+
