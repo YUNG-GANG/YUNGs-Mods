@@ -16,7 +16,6 @@ forge               = "52.0.17"
 parchment           = "2024.11.17"
 # gradle plugins
 neoforge-moddev     = "2.0.148"
-forge-fgradle       = "6.0.54"
 fabric-loom         = "1.10.5"
 curseforgegradle    = "1.1.24"
 minotaur            = "2.10.0"
@@ -45,7 +44,6 @@ modmenu-fabric = { module = "com.terraformersmc:modmenu", version.ref = "modmenu
 
 [plugins]
 neoforge-moddev = { id = "net.neoforged.moddev", version.ref = "neoforge-moddev" }
-forge-fgradle = { id = "net.minecraftforge.gradle", version.ref = "forge-fgradle" }
 fabric-loom = { id = "fabric-loom", version.ref = "fabric-loom" }
 curseforgegradle = { id = "net.darkhax.curseforgegradle", version.ref = "curseforgegradle" }
 minotaur = { id = "com.modrinth.minotaur", version.ref = "minotaur" }
