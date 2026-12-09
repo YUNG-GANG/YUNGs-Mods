@@ -29,7 +29,7 @@ issueTrackerURL="https://github.com/YUNG-GANG/YUNGs-Mods/issues"
 
 [[dependencies.${mod_id}]]
     modId="yungsapi"
-    versionRange="[${mc_version}-Forge-${yungsapi_version},)"
+    versionRange="[${yungsapi_mc_version}-Forge-${yungsapi_version},)"
     mandatory=true
     ordering="NONE"
     side="BOTH"

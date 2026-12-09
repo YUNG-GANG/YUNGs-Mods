@@ -32,7 +32,7 @@
     "minecraft": "${mc_version_range_fabric}",
     "cloth-config2": ">=${clothconfig_version_fabric}",
     "java": ">=${java_version}",
-    "yungsapi": ">=${mc_version}-Fabric-${yungsapi_version}"
+    "yungsapi": ">=${yungsapi_mc_version}-Fabric-${yungsapi_version}"
   },
   "custom": {
     "catalogue": {

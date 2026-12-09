@@ -73,7 +73,7 @@ processResources {
             'version'                      : YungBuildUtils.getVersionNumber(project).get(),
             'group'                        : project.group,
             'java_version'                 : javaVersion,
-            'mc_version'                   : minecraftVersion,
+            'mc_version'                   : project.name.contains('YUNGs-API') ? yungsapi_mc_version : minecraftVersion,
             'mc_version_range'             : project.mc_version_range,
             'mc_version_range_fabric'      : project.mc_version_range_fabric,
             'fabric_version'               : YungBuildUtils.getVersionString(project, 'fabric-api'),
@@ -87,6 +87,7 @@ processResources {
             'mod_description'              : project.mod_description,
             'mod_credits'                  : project.mod_credits,
             'clothconfig_version_fabric'   : YungBuildUtils.getVersionString(project, 'cloth-config-fabric'),
+            'yungsapi_mc_version'          : project.yungsapi_mc_version,
             'yungsapi_version'             : YungBuildUtils.getVersionString(project, 'yungs-api'),
     ]
 

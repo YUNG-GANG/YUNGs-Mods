@@ -22,7 +22,7 @@
     "fabric": ">=${fabric_version}",
     "minecraft": ">=${mc_version}",
     "java": ">=17",
-    "yungsapi": ">=${mc_version}-Fabric-${yungsapi_version}"
+    "yungsapi": ">=${yungsapi_mc_version}-Fabric-${yungsapi_version}"
   },
   "mixins": [
     "paxi.mixins.json",
