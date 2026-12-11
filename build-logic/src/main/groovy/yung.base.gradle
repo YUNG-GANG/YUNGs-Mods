@@ -79,7 +79,6 @@ processResources {
             'fabric_version'               : YungBuildUtils.getVersionString(project, 'fabric-api'),
             'fabric_loader_version'        : YungBuildUtils.getVersionString(project, 'fabric-loader'),
             'forge_version'                : YungBuildUtils.getVersionString(project, 'forge'),
-            'forge_loader_version_range'   : project.forge_loader_version_range,
             'mod_author'                   : project.mod_author,
             'mod_full_name'                : project.mod_full_name,
             'mod_id'                       : project.mod_id,
