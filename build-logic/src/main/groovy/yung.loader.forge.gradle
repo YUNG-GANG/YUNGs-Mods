@@ -130,8 +130,8 @@ sourceSets.configureEach {
     }
 }
 
-YungPublishUtils.setupCurseforgePublishing(project, project.curseforge_project_id_neoforge, 'reobfJar') { cf ->
+YungPublishUtils.setupCurseforgePublishing(project, project.curseforge_project_id_neoforge, 'jarJar') { cf ->
     cf.addModLoader('forge')
 }
 
-YungPublishUtils.setupModrinthPublishing(project, project.modrinth_project_id, 'reobfJar') { }
+YungPublishUtils.setupModrinthPublishing(project, project.modrinth_project_id, 'jarJar') { }
