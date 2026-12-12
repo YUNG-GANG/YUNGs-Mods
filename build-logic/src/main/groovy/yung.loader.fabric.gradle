@@ -62,6 +62,8 @@ loom {
         }
     }
 
+
+
     mixin {
         defaultRefmapName = "${project.mod_id}.refmap.json"
     }
@@ -86,10 +88,10 @@ sourceSets.configureEach {
     }
 }
 
-YungPublishUtils.setupCurseforgePublishing(project, project.curseforge_project_id_fabric) { cf ->
+YungPublishUtils.setupCurseforgePublishing(project, project.curseforge_project_id_fabric, 'remapJar') { cf ->
     cf.addRequirement('fabric-api')
 }
 
-YungPublishUtils.setupModrinthPublishing(project, project.modrinth_project_id) { mr ->
+YungPublishUtils.setupModrinthPublishing(project, project.modrinth_project_id, 'remapJar') { mr ->
     mr.required.project 'fabric-api'
 }
