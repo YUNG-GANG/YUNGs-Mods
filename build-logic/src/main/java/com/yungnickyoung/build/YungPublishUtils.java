@@ -48,7 +48,7 @@ public final class YungPublishUtils {
         });
     }
 
-    public static void setupCurseforgePublishing(final Project project, final String projectId, final Action<? super UploadArtifact> configure) {
+    public static void setupCurseforgePublishing(final Project project, final String projectId, final String taskName, final Action<? super UploadArtifact> configure) {
         var tasks = project.getTasks();
         var compatibleVersionsProperty = project.property("compatible_versions");
         if (compatibleVersionsProperty == null) {
@@ -56,13 +56,13 @@ public final class YungPublishUtils {
         }
         String[] compatibleVersions = compatibleVersionsProperty.toString().split(",");
         tasks.register("publishCurseForge", TaskPublishCurseForge.class).configure(task -> {
-            task.dependsOn(tasks.named("jar"));
+            task.dependsOn(tasks.named(taskName));
             task.setGroup("publishing");
             task.setDescription("Upload to Curseforge");
             task.notCompatibleWithConfigurationCache("Uploading not compatible with configuration cache");
 
             task.apiToken = project.getProviders().gradleProperty("curseforgeApiKey");
-            var mainFile = task.upload(projectId, tasks.named("jar", Jar.class).map(AbstractArchiveTask::getArchiveFile).get());
+            var mainFile = task.upload(projectId, tasks.named(taskName, AbstractArchiveTask.class).map(AbstractArchiveTask::getArchiveFile).get());
             mainFile.displayName = project.provider(() -> "[%s] %s v%s%s".formatted(
                     YungBuildUtils.getMinecraftVersion(project),
                     project.getProviders().gradleProperty("mod_full_name").get(),
@@ -80,7 +80,7 @@ public final class YungPublishUtils {
         });
     }
 
-    public static void setupModrinthPublishing(final Project project, final String projectId, final Action<? super ModrinthExtension> configure) {
+    public static void setupModrinthPublishing(final Project project, final String projectId, final String taskName, final Action<? super ModrinthExtension> configure) {
         var tasks = project.getTasks();
         var compatibleVersionsProperty = project.findProperty("compatible_versions");
         if (compatibleVersionsProperty == null) {
@@ -96,14 +96,14 @@ public final class YungPublishUtils {
                 YungBuildUtils.getLoaderName(project).map(l -> " ("+l+")").orElse("").get())));
         mr.getVersionNumber().set(YungBuildUtils.getVersionNumber(project));
         mr.getVersionType().set("release");
-        mr.getUploadFile().set(tasks.named("jar"));
+        mr.getUploadFile().set(tasks.named(taskName));
         mr.getChangelog().set(getChangelog(project));
         for (var version : compatibleVersions) {
             mr.gameVersions.add(version);
         }
         mr.getDebugMode().set(isReleaseSuppressed(project));
         configure.execute(mr);
-        tasks.named("modrinth", task -> task.dependsOn(tasks.named("jar")));
+        tasks.named("modrinth", task -> task.dependsOn(tasks.named(taskName)));
     }
 
     private static boolean isReleaseSuppressed(final Project project) {
