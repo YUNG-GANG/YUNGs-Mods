@@ -9,6 +9,7 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Optional;
 
@@ -27,7 +28,7 @@ public interface ISafeWorldModifier {
     /**
      * Safe method for grabbing a FluidState.
      */
-    default FluidState getFluidStateSafe(LevelChunkSection chunkSection, BlockPos pos) {
+    default FluidState getFluidStateSafe(@Nullable LevelChunkSection chunkSection, BlockPos pos) {
         if (chunkSection == null) return Fluids.EMPTY.defaultFluidState();
         return chunkSection.getFluidState(
                 SectionPos.sectionRelative(pos.getX()),
@@ -42,6 +43,9 @@ public interface ISafeWorldModifier {
         ChunkPos chunkPos = new ChunkPos(pos);
         ChunkAccess chunk = world.getChunk(chunkPos.x, chunkPos.z);
         int sectionYIndex = world.getSectionIndex(pos.getY());
+        if (sectionYIndex < chunk.getMinSection() || sectionYIndex > chunk.getMaxSection()) {
+            return Fluids.EMPTY.defaultFluidState();
+        }
         LevelChunkSection chunkSection = chunk.getSection(sectionYIndex);
         return getFluidStateSafe(chunkSection, pos);
     }
@@ -52,7 +56,7 @@ public interface ISafeWorldModifier {
      * `Accessing PalettedContainer from multiple threads` crash, even though everything
      * seemed to be safe.
      */
-    default Optional<BlockState> getBlockStateSafe(LevelChunkSection chunkSection, BlockPos pos) {
+    default Optional<BlockState> getBlockStateSafe(@Nullable LevelChunkSection chunkSection, BlockPos pos) {
         if (chunkSection == null) return Optional.empty();
         return Optional.of(chunkSection.getBlockState(
                 SectionPos.sectionRelative(pos.getX()),
@@ -70,6 +74,9 @@ public interface ISafeWorldModifier {
         ChunkPos chunkPos = new ChunkPos(pos);
         ChunkAccess chunk = world.getChunk(chunkPos.x, chunkPos.z);
         int sectionYIndex = world.getSectionIndex(pos.getY());
+        if (sectionYIndex < chunk.getMinSection() || sectionYIndex > chunk.getMaxSection()) {
+            return Optional.empty();
+        }
         LevelChunkSection chunkSection = chunk.getSection(sectionYIndex);
         return getBlockStateSafe(chunkSection, pos);
     }
@@ -96,7 +103,7 @@ public interface ISafeWorldModifier {
      * `Accessing PalettedContainer from multiple threads` crash, even though everything
      * seemed to be safe.
      */
-    default Optional<BlockState> setBlockStateSafe(LevelChunkSection chunkSection, BlockPos pos, BlockState state) {
+    default Optional<BlockState> setBlockStateSafe(@Nullable LevelChunkSection chunkSection, BlockPos pos, BlockState state) {
         if (chunkSection == null) return Optional.empty();
         return Optional.of(chunkSection.setBlockState(
                 SectionPos.sectionRelative(pos.getX()),
@@ -116,6 +123,9 @@ public interface ISafeWorldModifier {
         ChunkPos chunkPos = new ChunkPos(pos);
         ChunkAccess chunk = world.getChunk(chunkPos.x, chunkPos.z);
         int sectionYIndex = chunk.getSectionIndex(pos.getY());
+        if (sectionYIndex < chunk.getMinSection() || sectionYIndex > chunk.getMaxSection()) {
+            return Optional.empty();
+        }
         LevelChunkSection chunkSection = chunk.getSection(sectionYIndex);
         return setBlockStateSafe(chunkSection, pos, state);
     }
