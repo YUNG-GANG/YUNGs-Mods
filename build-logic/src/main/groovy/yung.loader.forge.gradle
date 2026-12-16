@@ -20,7 +20,7 @@ minecraft {
 
     reobf = false // Forge 1.20.6+ uses official mappings at runtime, so we shouldn't reobf from official to SRG
 
-    def at = file('src/main/resources/META-INF/accesstransformer.cfg')
+    def at = YungBuildUtils.getLoaderProject(project, 'Common').file('src/main/resources/META-INF/accesstransformer.cfg')
     if (at.exists()) {
         accessTransformer = at
     }
