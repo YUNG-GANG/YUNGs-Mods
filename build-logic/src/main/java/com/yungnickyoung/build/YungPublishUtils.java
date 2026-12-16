@@ -10,6 +10,9 @@ import org.gradle.api.tasks.bundling.AbstractArchiveTask;
 import org.gradle.jvm.tasks.Jar;
 import org.jspecify.annotations.NullMarked;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @NullMarked
 public final class YungPublishUtils {
     private YungPublishUtils() {}
@@ -77,6 +80,10 @@ public final class YungPublishUtils {
             mainFile.changelog = getChangelog(project);
             task.debugMode = isReleaseSuppressed(project);
             configure.execute(mainFile);
+            var ext = project.getExtensions().findByType(CurseforgeConfigurationExtension.class);
+            if (ext != null) {
+                ext.actions.forEach(a -> a.execute(mainFile));
+            }
         });
     }
 
@@ -106,6 +113,27 @@ public final class YungPublishUtils {
         tasks.named("modrinth", task -> task.dependsOn(tasks.named(taskName)));
     }
 
+    // this might happen in any order, so to make it work all the time we sometimes have to defer the configuration until
+    // setupCurseforgePublishing has run by shoving it into an extension
+    // note that a similar thing is not necessary for Modrinth as their plugin is already structured like that
+    public static void additionalCurseforgeConfiguration(final Project project, final Action<? super UploadArtifact> configure) {
+        var task = project.getTasks().findByName("publishCurseforge");
+        if (task instanceof TaskPublishCurseForge taskPublishCurseForge && !taskPublishCurseForge.getUploadArtifacts().isEmpty()) {
+            configure.execute(taskPublishCurseForge.getUploadArtifacts().getFirst());
+        } else {
+            var ext = project.getExtensions().findByType(CurseforgeConfigurationExtension.class);
+            if (ext == null) {
+                ext = new CurseforgeConfigurationExtension();
+                project.getExtensions().add(CurseforgeConfigurationExtension.class, "CurseforgeConfiguration", ext);
+            }
+            ext.actions.add(configure);
+        }
+    }
+
+    public static void additionalModrinthConfiguration(final Project project, final Action<? super ModrinthExtension> configure) {
+        configure.execute(project.getExtensions().getByType(ModrinthExtension.class));
+    }
+
     private static boolean isReleaseSuppressed(final Project project) {
         // In a composite build, only the outer invocation receives the command-line arguments.
         var invocation = project.getGradle();
@@ -123,5 +151,9 @@ public final class YungPublishUtils {
                 .fileContents(project.getRootProject().getLayout().getProjectDirectory().file(project.provider(() -> "CHANGELOG.md")))
                 .getAsText()
                 .orElse("No changelog provided");
+    }
+
+    private static class CurseforgeConfigurationExtension {
+        private final List<Action<? super UploadArtifact>> actions = new ArrayList<>();
     }
 }
