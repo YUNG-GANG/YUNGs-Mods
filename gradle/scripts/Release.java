@@ -95,7 +95,15 @@ void main(String[] args) throws IOException, InterruptedException {
     for (var proj : actualArgs.projectNames()) {
         if (actualArgs.dryRun()) {
             IO.println("NOT publishing, dry run...");
-            Thread.sleep(Duration.ofSeconds(1));
+            if (run(wd,
+                    actualArgs.projectNames().length > 1,
+                    System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("win") ? ".\\gradlew.bat" : "./gradlew",
+                    ":%s:publishCurseAndModrinth".formatted(proj))) {
+                IO.print("Successfully NOT published project '%s'%n".formatted(proj));
+            } else {
+                IO.print("Failed to NOT publish project '%s'%n".formatted(proj));
+            }
+
             IO.print("NOT published project '%s'%n".formatted(proj));
         } else {
             IO.println("Publishing project '%s'%n".formatted(proj));

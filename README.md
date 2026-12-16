@@ -91,6 +91,7 @@ API: make createItemFrameProcessor take in ItemStackTemplates, add createBasicIt
 Usually this scope can be written as the project name (including `build-logic`!).
 As some mod names are long, you can drop the 'YUNGs' or 'YUNGs-Better' prefix.
 If a commit includes code changes to all mods, the scope is `Mods`.
-If a commit is general (e.g. changes to README, gitignore files, or to the scripts described above), you can omit the scope.
+If a commit is general (e.g. changes to README or gitignore files), you can omit the scope.
+Changes to the [scripts](#scripts) should use the `build-logic` scope - although they're not *in* that folder, they're conceptually the same.
 
 
