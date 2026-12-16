@@ -83,6 +83,13 @@ sourceSets.configureEach {
 
 YungPublishUtils.setupCurseforgePublishing(project, project.curseforge_project_id_neoforge, 'jar') { cf ->
     cf.addModLoader('neoforge')
+    if (YungBuildUtils.needsYungsApi(project)) {
+        cf.addRequirement('yungs-api-neoforge')
+    }
 }
 
-YungPublishUtils.setupModrinthPublishing(project, project.modrinth_project_id, 'jar') { }
+YungPublishUtils.setupModrinthPublishing(project, project.modrinth_project_id, 'jar') { mr ->
+    if (YungBuildUtils.needsYungsApi(project)) {
+        mr.required.project 'yungs-api'
+    }
+}

@@ -132,6 +132,13 @@ sourceSets.configureEach {
 
 YungPublishUtils.setupCurseforgePublishing(project, project.curseforge_project_id_forge, 'jarJar') { cf ->
     cf.addModLoader('forge')
+    if (YungBuildUtils.needsYungsApi(project)) {
+        cf.addRequirement('yungs-api')
+    }
 }
 
-YungPublishUtils.setupModrinthPublishing(project, project.modrinth_project_id, 'jarJar') { }
+YungPublishUtils.setupModrinthPublishing(project, project.modrinth_project_id, 'jarJar') { mr ->
+    if (YungBuildUtils.needsYungsApi(project)) {
+        mr.required.project 'yungs-api'
+    }
+}
