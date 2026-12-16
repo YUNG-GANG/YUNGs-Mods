@@ -1,3 +1,48 @@
+import com.yungnickyoung.build.YungBuildUtils
+import com.yungnickyoung.build.YungPublishUtils
+
 plugins {
     id 'yung.loader.neoforge'
+}
+
+repositories {
+    maven {
+        name 'Forge'
+        url 'https://maven.minecraftforge.net/'
+        content {
+            includeGroup 'com.github.glitchfiend'
+        }
+    }
+    maven {
+        name 'Jared'
+        url 'https://maven.blamejared.com/'
+        content {
+            includeGroup 'mezz.jei'
+        }
+    }
+    maven {
+        name 'GeckoLib'
+        url 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+        content {
+            includeGroup 'software.bernie.geckolib'
+        }
+    }
+}
+
+dependencies {
+    implementation YungBuildUtils.getLibrary(project, 'terrablender-neoforge')
+    implementation YungBuildUtils.getLibrary(project, 'geckolib-neoforge')
+    compileOnly YungBuildUtils.getLibrary(project, 'jei-neoforge-api')
+    runtimeOnly YungBuildUtils.getLibrary(project, 'jei-neoforge')
+}
+
+
+YungPublishUtils.additionalCurseforgeConfiguration(project) { cf ->
+    cf.addRequirement 'terrablender-neoforge'
+    cf.addRequirement 'geckolib'
+}
+
+YungPublishUtils.additionalModrinthConfiguration(project) { mr ->
+    mr.required.project 'terrablender'
+    mr.required.project 'geckolib'
 }

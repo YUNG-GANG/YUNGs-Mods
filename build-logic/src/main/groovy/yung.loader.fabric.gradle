@@ -89,19 +89,19 @@ sourceSets.configureEach {
 }
 
 YungPublishUtils.setupCurseforgePublishing(project, project.curseforge_project_id_fabric, 'remapJar') { cf ->
-    cf.addRequirement('fabric-api')
-    cf.addRequirement('cloth-config')
-    cf.addOptional('modmenu')
+    cf.addRequirement 'fabric-api'
+    cf.addRequirement 'cloth-config'
+    cf.addOptional 'modmenu'
 
     if (YungBuildUtils.needsYungsApi(project)) {
-        cf.addRequirement('yungs-api-fabric')
+        cf.addRequirement 'yungs-api-fabric'
     }
 }
 
 YungPublishUtils.setupModrinthPublishing(project, project.modrinth_project_id, 'remapJar') { mr ->
     mr.required.project 'fabric-api'
-    mr.required.project "cloth-config"
-    mr.optional.project "modmenu"
+    mr.required.project 'cloth-config'
+    mr.optional.project 'modmenu'
 
     if (YungBuildUtils.needsYungsApi(project)) {
         mr.required.project 'yungs-api'

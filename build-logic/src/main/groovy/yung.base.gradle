@@ -90,6 +90,9 @@ processResources {
             'mod_description'              : project.mod_description,
             'mod_credits'                  : project.mod_credits,
             'clothconfig_version_fabric'   : YungBuildUtils.getVersionString(project, 'cloth-config-fabric'),
+            'modmenu_version_fabric'       : YungBuildUtils.getVersionString(project, 'modmenu-fabric'),
+            'terrablender_version'         : YungBuildUtils.getVersionString(project, 'terrablender'),
+            'geckolib_version'             : YungBuildUtils.getVersionString(project, 'geckolib'),
             'yungsapi_version'             : YungBuildUtils.getVersionString(project, 'yungs-api'),
     ]
 

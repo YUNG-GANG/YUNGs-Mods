@@ -1,3 +1,48 @@
+import com.yungnickyoung.build.YungBuildUtils
+import com.yungnickyoung.build.YungPublishUtils
+
 plugins {
     id 'yung.loader.fabric'
+}
+
+repositories {
+    maven {
+        name 'Forge'
+        url 'https://maven.minecraftforge.net/'
+        content {
+            includeGroup 'com.github.glitchfiend'
+        }
+    }
+    maven {
+        name 'Jared'
+        url 'https://maven.blamejared.com/'
+        content {
+            includeGroup 'mezz.jei'
+        }
+    }
+    maven {
+        name 'GeckoLib'
+        url 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+        content {
+            includeGroup 'software.bernie.geckolib'
+        }
+    }
+}
+
+dependencies {
+    modImplementation YungBuildUtils.getLibrary(project, 'terrablender-fabric')
+    modImplementation YungBuildUtils.getLibrary(project, 'geckolib-fabric')
+    modCompileOnlyApi YungBuildUtils.getLibrary(project, 'jei-fabric-api')
+    modRuntimeOnly YungBuildUtils.getLibrary(project, 'jei-fabric')
+}
+
+
+YungPublishUtils.additionalCurseforgeConfiguration(project) { cf ->
+    cf.addRequirement 'terrablender-fabric'
+    cf.addRequirement 'geckolib'
+}
+
+YungPublishUtils.additionalModrinthConfiguration(project) { mr ->
+    mr.required.project 'terrablender'
+    mr.required.project 'geckolib'
 }

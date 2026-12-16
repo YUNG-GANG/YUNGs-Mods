@@ -24,6 +24,9 @@ mixin-gradle        = "0.7.38"
 # mod deps
 cloth-config-fabric = "15.0.140"
 modmenu-fabric      = "11.0.2"
+terrablender        = "1.21.1-4.1.0.8"
+geckolib            = "4.7.6"
+jei                 = "19.21.2.313"
 yungs-api           = "5.1.9"
 # settings plugins
 foojay-resolver     = "1.0.0"
@@ -42,6 +45,15 @@ fabric-api = { module = "net.fabricmc.fabric-api:fabric-api", version.ref = "fab
 neoforge = { module = "net.neoforged:neoforge", version.ref = "neoforge" }
 cloth-config-fabric = { module = "me.shedaniel.cloth:cloth-config-fabric", version.ref = "cloth-config-fabric" }
 modmenu-fabric = { module = "com.terraformersmc:modmenu", version.ref = "modmenu-fabric" }
+terrablender-neoforge = { module = "com.github.glitchfiend:TerraBlender-neoforge", version.ref = "terrablender" }
+terrablender-fabric = { module = "com.github.glitchfiend:TerraBlender-fabric", version.ref = "terrablender" }
+geckolib-common = { module = "software.bernie.geckolib:geckolib-common-1.21.1", version.ref = "geckolib" }
+geckolib-neoforge = { module = "software.bernie.geckolib:geckolib-neoforge-1.21.1", version.ref = "geckolib" }
+geckolib-fabric = { module = "software.bernie.geckolib:geckolib-fabric-1.21.1", version.ref = "geckolib" }
+jei-neoforge-api = { module = "mezz.jei:jei-1.21.1-neoforge-api", version.ref = "jei" }
+jei-neoforge = { module = "mezz.jei:jei-1.21.1-neoforge", version.ref = "jei" }
+jei-fabric-api = { module = "mezz.jei:jei-1.21.1-fabric-api", version.ref = "jei" }
+jei-fabric = { module = "mezz.jei:jei-1.21.1-fabric", version.ref = "jei" }
 
 [plugins]
 neoforge-moddev = { id = "net.neoforged.moddev", version.ref = "neoforge-moddev" }
