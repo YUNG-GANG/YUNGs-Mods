@@ -14,6 +14,7 @@ issueTrackerURL="https://github.com/YUNG-GANG/YUNGs-Mods/issues"
     displayURL="https://www.curseforge.com/minecraft/mc-mods/yungs-bridges-neoforge"
 
 [modproperties.${mod_id}]
+    roadApi="1"
     catalogueImageIcon="icon.png"
     catalogueBackground="catalogue_background.png"
 

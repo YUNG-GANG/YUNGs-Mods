@@ -1,6 +1,7 @@
 package com.yungnickyoung.minecraft.yungsbridges.world.placement;
 
 import com.google.common.collect.Lists;
+import com.yungnickyoung.minecraft.yungsbridges.api.RoadBridgeApiV1;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -178,8 +179,9 @@ public class BridgePlacement extends PlacementModifier {
                     }
                 }
 
-                // Final check if bridge position is valid
-                if (isAllWater) {
+                // Roads may already have reserved this stretch of river for a crossing.
+                if (isAllWater && !RoadBridgeApiV1.overlaps(placementContext.getLevel(),
+                        startingPos, endingPos, width / 2 + widthOffset)) {
                     // DEBUG stuff
 //                    SOLID_BLOCKS.forEach(pos -> placementContext.getLevel().setBlock(pos, Blocks.EMERALD_BLOCK.defaultBlockState(), 2));
 //                    WATER_BLOCKS.forEach(pos -> placementContext.getLevel().setBlock(pos, Blocks.LAPIS_BLOCK.defaultBlockState(), 2));

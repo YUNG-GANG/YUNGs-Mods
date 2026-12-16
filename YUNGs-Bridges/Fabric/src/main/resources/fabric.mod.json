@@ -33,6 +33,7 @@
     "yungsapi": ">=${mc_version}-Fabric-${yungsapi_version}"
   },
   "custom": {
+    "yungsbridges:road_api": "1",
     "catalogue": {
       "icon": {
         "image": "icon.png"
