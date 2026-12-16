@@ -130,7 +130,7 @@ sourceSets.configureEach {
     }
 }
 
-YungPublishUtils.setupCurseforgePublishing(project, project.curseforge_project_id_neoforge, 'jarJar') { cf ->
+YungPublishUtils.setupCurseforgePublishing(project, project.curseforge_project_id_forge, 'jarJar') { cf ->
     cf.addModLoader('forge')
 }
 
