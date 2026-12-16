@@ -107,7 +107,15 @@ public final class YungPublishUtils {
     }
 
     private static boolean isReleaseSuppressed(final Project project) {
-        return !project.getRootProject().getLayout().getProjectDirectory().file("allow_release").getAsFile().exists();
+        // In a composite build, only the outer invocation receives the command-line arguments.
+        var invocation = project.getGradle();
+        while (invocation.getParent() != null) {
+            invocation = invocation.getParent();
+        }
+
+        // Read -P directly so a saved Gradle property cannot enable future releases.
+        var arguments = invocation.getStartParameter().getProjectProperties();
+        return !project.getRootProject().getName().equals(arguments.get("yungsReleaseProject"));
     }
 
     private static Provider<String> getChangelog(final Project project) {

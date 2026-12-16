@@ -72,10 +72,14 @@ Buildscripts are all in the `build-logic` folder.
 
 ### Publishing
 
-You should use the [release script](#release) to publish new releases. However, if that isn't possible, you can do what it does yourself:
-- Create a file called `allow_release` in the project you wish to publish
-- Run the `publishCurseAndModrinth` task in the project
-- Delete the file again!
+Use the [release script](#release) to publish new releases. It enables uploads for one mod per Gradle invocation.  
+If for some reason you need to run Gradle directly, pass the exact project name on the command line, for example:
+
+```shell
+gradlew -PyungsReleaseProject=Paxi :Paxi:publishCurseAndModrinth
+```
+
+Without the matching argument (`-PyungsReleaseProject=Paxi` in this example), both CurseForge and Modrinth publishing tasks run in debug mode, meaning nothing will actually be uploaded.
 
 ## Conventions
 

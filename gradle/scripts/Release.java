@@ -93,9 +93,6 @@ void main(String[] args) throws IOException, InterruptedException {
 
     // run
     for (var proj : actualArgs.projectNames()) {
-        var dir = Path.of(proj).toAbsolutePath();
-        var allowPublishingFile = dir.resolve("allow_release");
-        Files.writeString(allowPublishingFile, ".");
         if (actualArgs.dryRun()) {
             IO.println("NOT publishing, dry run...");
             Thread.sleep(Duration.ofSeconds(1));
@@ -105,12 +102,12 @@ void main(String[] args) throws IOException, InterruptedException {
             if (run(wd,
                     actualArgs.projectNames().length > 1,
                     System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("win") ? ".\\gradlew.bat" : "./gradlew",
+                    "-PyungsReleaseProject=" + proj,
                     ":%s:publishCurseAndModrinth".formatted(proj))) {
                 IO.print("Successfully published project '%s'%n".formatted(proj));
             } else {
                 IO.print("Failed to publish project '%s'%n".formatted(proj));
             }
         }
-        Files.deleteIfExists(allowPublishingFile);
     }
 }
