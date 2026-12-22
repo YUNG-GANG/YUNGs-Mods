@@ -5,7 +5,6 @@
   "refmap": "betterjungletemples.refmap.json",
   "mixins": [
     "DisableVanillaJungleTempleMixin",
-    "LocateVanillaJungleTempleCommandMixin",
     "NoVinesInTemplesMixin",
     "StructureTemplateMixin",
     "accessor.ChunkGeneratorStructureStateAccessor",

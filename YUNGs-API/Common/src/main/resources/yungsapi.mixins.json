@@ -16,7 +16,10 @@
     "accessor.ListPoolElementAccessor",
     "accessor.PotionBrewingAccessor",
     "accessor.SinglePoolElementAccessor",
-    "accessor.StructureTemplatePoolAccessor"
+    "accessor.StructureTemplatePoolAccessor",
+    "locate.ChunkGeneratorMixin",
+    "locate.LocateCommandMixin",
+    "locate.ServerLevelMixin"
   ],
   "injectors": {
     "defaultRequire": 1
