@@ -24,6 +24,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Arrays;
@@ -43,15 +46,13 @@ public class PharaohUtil {
                 .anyMatch(PharaohUtil::isPharoahHead);
     }
 
-    public static boolean isPharaoh(CompoundTag mobNbt, RegistryAccess registryAccess) {
-        if (!mobNbt.getStringOr("id", "").equals("minecraft:husk")) return false;
+    public static boolean isPharaoh(ValueInput valueInput) {
+        if (!valueInput.getStringOr("id", "").equals("minecraft:husk")) return false;
 
-        ListTag armorItems = mobNbt.getListOrEmpty("ArmorItems");
+        var armorItems = valueInput.listOrEmpty("ArmorItems", ItemStack.OPTIONAL_CODEC).stream().toList();
         if (armorItems.size() != 4) return false;
 
-        CompoundTag helmetTag = armorItems.getCompoundOrEmpty(3);
-        ItemStack helmetItemStack = ItemStack.OPTIONAL_CODEC.parse(RegistryOps.create(NbtOps.INSTANCE, registryAccess), helmetTag)
-                .result().orElse(ItemStack.EMPTY);
+        ItemStack helmetItemStack = armorItems.get(3);
         if (!helmetItemStack.is(Items.PLAYER_HEAD)) return false;
 
         return isPharoahHead(helmetItemStack);
@@ -64,12 +65,8 @@ public class PharaohUtil {
                 .anyMatch(property -> property.value().equals(PHARAOH_HEAD_TEXTURE));
     }
 
-    public static void attachSpawnPos(CompoundTag mobNbt, Vec3 pos) {
-        ListTag spawnPos = new ListTag();
-        spawnPos.add(DoubleTag.valueOf(pos.x()));
-        spawnPos.add(DoubleTag.valueOf(pos.y()));
-        spawnPos.add(DoubleTag.valueOf(pos.z()));
-        mobNbt.put("bdtOriginalSpawnPos", spawnPos);
+    public static void attachSpawnPos(Vec3 pos, ValueOutput valueOutput) {
+        valueOutput.store("bdtOriginalSpawnPos", Vec3.CODEC, pos);
     }
 
     public static void onKillOrDiscardPharaoh(Entity pharaoh, ServerLevel serverLevel, DamageSource damageSource) {

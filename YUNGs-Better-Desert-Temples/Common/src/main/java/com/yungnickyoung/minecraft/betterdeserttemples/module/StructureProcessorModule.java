@@ -1,9 +1,13 @@
 package com.yungnickyoung.minecraft.betterdeserttemples.module;
 
 import com.yungnickyoung.minecraft.betterdeserttemples.BetterDesertTemplesCommon;
-import com.yungnickyoung.minecraft.betterdeserttemples.services.Services;
+import com.yungnickyoung.minecraft.betterdeserttemples.util.PharaohUtil;
+import com.yungnickyoung.minecraft.betterdeserttemples.world.ArmorStandChances;
+import com.yungnickyoung.minecraft.betterdeserttemples.world.ItemFrameChances;
 import com.yungnickyoung.minecraft.betterdeserttemples.world.processor.*;
 import com.yungnickyoung.minecraft.yungsapi.api.autoregister.AutoRegister;
+import com.yungnickyoung.minecraft.yungsapi.api.world.structure.processor.StructureEntityProcessorBuilder;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 
 @AutoRegister(BetterDesertTemplesCommon.MOD_ID)
@@ -78,11 +82,30 @@ public class StructureProcessorModule {
     public static StructureProcessorType<PotProcessor> POT_PROCESSOR = () -> PotProcessor.CODEC;
 
     @AutoRegister("armor_stand_processor")
-    public static StructureProcessorType<?> ARMOR_STAND_PROCESSOR = () -> Services.PROCESSORS.armorStandProcessorCodec();
+    public static StructureProcessorType<?> ARMOR_STAND_PROCESSOR = StructureEntityProcessorBuilder.build(StructureEntityProcessorBuilder.createArmorStandProcessor(
+            key -> key == Items.IRON_HELMET ? ArmorStandChances.get()::getArmoryBoots : ArmorStandChances.get()::getWardrobeBoots,
+            key -> key == Items.IRON_HELMET ? ArmorStandChances.get()::getArmoryLeggings : ArmorStandChances.get()::getWardrobeLeggings,
+            key -> key == Items.IRON_HELMET ? ArmorStandChances.get()::getArmoryChestplate : ArmorStandChances.get()::getWardrobeChestplate,
+            key -> key == Items.IRON_HELMET ? ArmorStandChances.get()::getArmoryHelmet : ArmorStandChances.get()::getWardrobeHelmet
+    ));
 
     @AutoRegister("item_frame_processor")
-    public static StructureProcessorType<?> ITEM_FRAME_PROCESSOR = () -> Services.PROCESSORS.itemFrameProcessorCodec();
+    public static StructureProcessorType<?> ITEM_FRAME_PROCESSOR = StructureEntityProcessorBuilder.build(StructureEntityProcessorBuilder.createBasicItemFrameProcessor(
+            key -> {
+                if (key == Items.IRON_SWORD) {
+                    return ItemFrameChances.get()::getArmouryItem;
+                } else if (key == Items.BREAD) {
+                    return ItemFrameChances.get()::getStorageItem;
+                } else {
+                    return _ -> Items.AIR;
+                }
+            }
+    ));
 
     @AutoRegister("pharaoh_processor")
-    public static StructureProcessorType<?> PHARAOH_PROCESSOR = () -> Services.PROCESSORS.pharaohProcessorCodec();
+    public static StructureProcessorType<?> PHARAOH_PROCESSOR = StructureEntityProcessorBuilder.build(StructureEntityProcessorBuilder.guard(
+            StructureEntityProcessorBuilder.onlyIf(PharaohUtil::isPharaoh),
+            StructureEntityProcessorBuilder.of((_, _, _, globalEntityInfo, _) ->
+                    out -> PharaohUtil.attachSpawnPos(globalEntityInfo.pos, out))
+    ));
 }

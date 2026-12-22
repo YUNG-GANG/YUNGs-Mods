@@ -1,16 +1,30 @@
 package com.yungnickyoung.minecraft.betterfortresses.module;
 
 import com.yungnickyoung.minecraft.betterfortresses.BetterFortressesCommon;
-import com.yungnickyoung.minecraft.betterfortresses.services.Services;
-import com.yungnickyoung.minecraft.betterfortresses.world.processor.BridgeArchProcessor;
-import com.yungnickyoung.minecraft.betterfortresses.world.processor.LiquidBlockProcessor;
-import com.yungnickyoung.minecraft.betterfortresses.world.processor.NetherWartProcessor;
-import com.yungnickyoung.minecraft.betterfortresses.world.processor.PillarProcessor;
-import com.yungnickyoung.minecraft.betterfortresses.world.processor.RedSandstoneStairsProcessor;
-import com.yungnickyoung.minecraft.betterfortresses.world.processor.StairPillarProcessor;
+import com.yungnickyoung.minecraft.betterfortresses.world.ItemFrameChances;
+import com.yungnickyoung.minecraft.betterfortresses.world.processor.*;
 import com.yungnickyoung.minecraft.yungsapi.api.autoregister.AutoRegister;
+import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.RandomSource;
+import net.minecraft.util.Unit;
+import net.minecraft.util.Util;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
+
+import static com.yungnickyoung.minecraft.yungsapi.api.world.structure.processor.StructureEntityProcessorBuilder.*;
 
 @AutoRegister(BetterFortressesCommon.MOD_ID)
 public class StructureProcessorTypeModule {
@@ -33,5 +47,5 @@ public class StructureProcessorTypeModule {
     public static StructureProcessorType<NetherWartProcessor> NETHER_WART_PROCESSOR = () -> NetherWartProcessor.CODEC;
 
     @AutoRegister("item_frame_processor")
-    public static StructureProcessorType<StructureProcessor> ITEM_FRAME_PROCESSOR = Services.PROCESSORS::itemFrameProcessorCodec;
+    public static StructureProcessorType<StructureProcessor> ITEM_FRAME_PROCESSOR = ItemFrameProcessor.create();
 }
