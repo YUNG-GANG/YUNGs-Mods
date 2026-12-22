@@ -25,7 +25,7 @@ public class LocateReplacerImpl {
     private static final DynamicCommandExceptionType REPLACED_COMMAND_EXCEPTION = new DynamicCommandExceptionType(o ->
             Component.translatable("command.yungsapi.locate.replaced",
                     Component.literal("/locate structure "+o).withStyle(s -> s.withUnderlined(true)
-                            .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "locate structure "+o)))));
+                            .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/locate structure "+o)))));
     private static final DynamicCommandExceptionType REMOVED_COMMAND_EXCEPTION = new DynamicCommandExceptionType(o -> o instanceof Message message ? message : Component.empty());
     private final Map<ResourceKey<Structure>, Replacement> keyReplacements = new HashMap<>();
     private final Map<ResourceKey<Structure>, Removal> keyRemovals = new HashMap<>();

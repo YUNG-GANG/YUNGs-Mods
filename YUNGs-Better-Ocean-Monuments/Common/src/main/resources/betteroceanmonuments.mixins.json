@@ -5,7 +5,6 @@
   "refmap": "betteroceanmonuments.refmap.json",
   "mixins": [
     "DisableVanillaMonumentsMixin",
-    "LocateVanillaMonumentCommandMixin",
     "PersistentTridentMixin",
     "accessor.ProjectileAccessor"
   ],

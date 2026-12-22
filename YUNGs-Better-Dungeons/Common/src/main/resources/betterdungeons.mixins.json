@@ -6,7 +6,6 @@
   "refmap": "betterdungeons.refmap.json",
   "mixins": [
     "DungeonContextMixin",
-    "LocateSmallNetherDungeonCommandMixin",
     "accessor.BoundingBoxAccessor"
   ],
   "injectors": {

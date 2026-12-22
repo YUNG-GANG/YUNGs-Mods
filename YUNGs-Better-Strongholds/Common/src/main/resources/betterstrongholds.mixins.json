@@ -5,8 +5,7 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "betterstrongholds.refmap.json",
   "mixins": [
-    "DisableVanillaStrongholdsMixin",
-    "LocateStrongholdCommandMixin"
+    "DisableVanillaStrongholdsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

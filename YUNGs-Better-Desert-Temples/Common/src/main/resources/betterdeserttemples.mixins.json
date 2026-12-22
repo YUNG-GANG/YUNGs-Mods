@@ -6,7 +6,6 @@
   "refmap": "betterdeserttemples.refmap.json",
   "mixins": [
     "DisableVanillaPyramidsMixin",
-    "LocateVanillaPyramidCommandMixin",
     "ServerLevelMixin",
     "ServerPlayerTickMixin",
     "accessor.BoundingBoxAccessor",
