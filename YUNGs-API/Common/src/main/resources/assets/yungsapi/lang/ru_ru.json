@@ -1,3 +1,5 @@
 {
-  "command.yungsapi.locate.replaced": "Используйте %1$s вместо этого!"
+  "command.yungsapi.locate.replaced": "Используйте %1$s вместо этого!",
+  "dataPack.yungsapi.locate_replacer.description": "Скрытия заменили ванильные структуры из структурных модуляторов.",
+  "dataPack.yungsapi.locate_replacer.name": "API YUNG заменил ванильные структуры"
 }
