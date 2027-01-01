@@ -5,8 +5,6 @@ import com.yungnickyoung.minecraft.yungsapi.api.autoregister.AutoRegister;
 import com.yungnickyoung.minecraft.yungsapi.autoregister.AutoRegisterField;
 import com.yungnickyoung.minecraft.yungsapi.autoregister.AutoRegisterFieldRouter;
 import com.yungnickyoung.minecraft.yungsapi.module.*;
-import net.fabricmc.fabric.api.registry.CompostableRegistry;
-import net.fabricmc.fabric.api.registry.FabricPotionBrewingBuilder;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
@@ -104,11 +102,17 @@ public class FabricAutoRegisterHelper implements IAutoRegisterHelper {
 
     @Override
     public void registerBrewingRecipe(Holder<Potion> inputPotion, Supplier<Item> ingredient, Holder<Potion> outputPotion) {
-        FabricPotionBrewingBuilder.BUILD.register(builder -> builder.addMix(inputPotion, ingredient.get(), outputPotion));
+        // Since Minecraft 26.3, brewing recipes are data-driven recipes (see net.minecraft.world.item.crafting.BrewingRecipe).
+        // The Fabric API builders used previously no longer exist, so this legacy AutoRegister helper is a no-op.
+        YungsApiCommon.LOGGER.warn("AutoRegister brewing recipes are not supported on Minecraft 26.3+ - "
+                + "please define your brewing recipe as a datapack recipe instead!");
     }
 
     @Override
     public void addCompostableItem(Supplier<Item> ingredient, float compostChance) {
-        CompostableRegistry.INSTANCE.add(ingredient.get(), compostChance);
+        // Since Minecraft 26.3, compostability is an item data component (net.minecraft.world.item.component.Compostable)
+        // and can no longer be registered at runtime. The Fabric API builder used previously no longer exists.
+        YungsApiCommon.LOGGER.warn("AutoRegister compostable items are not supported on Minecraft 26.3+ - "
+                + "please set the 'minecraft:compostable' data component on your item instead!");
     }
 }

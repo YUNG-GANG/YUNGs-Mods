@@ -11,6 +11,7 @@ import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeResolver;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.levelgen.RandomState;
 
@@ -61,11 +62,11 @@ public class BiomeCondition extends StructureCondition {
 
         // Get the biome at the piece's position, including the offset
         BlockPos checkPos = pieceEntry.getPiece().getPosition().offset(this.offset);
-        Holder<Biome> biome = biomeSource.getNoiseBiome(
+        BiomeResolver biomeResolver = biomeSource.createUncachedResolver(randomState);
+        Holder<Biome> biome = biomeResolver.getNoiseBiome(
                 QuartPos.fromBlock(checkPos.getX()),
                 QuartPos.fromBlock(checkPos.getY()),
-                QuartPos.fromBlock(checkPos.getZ()),
-                randomState.sampler());
+                QuartPos.fromBlock(checkPos.getZ()));
         return biome.is(this.biomeTag);
     }
 }

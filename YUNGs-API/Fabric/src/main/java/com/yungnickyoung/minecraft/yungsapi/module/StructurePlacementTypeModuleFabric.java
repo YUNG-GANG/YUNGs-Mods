@@ -1,13 +1,14 @@
 package com.yungnickyoung.minecraft.yungsapi.module;
 
+import com.yungnickyoung.minecraft.yungsapi.api.autoregister.AutoRegisterStructurePlacementType;
 import com.yungnickyoung.minecraft.yungsapi.autoregister.AutoRegistrationManager;
 import com.yungnickyoung.minecraft.yungsapi.autoregister.AutoRegisterField;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
 
 /**
  * Registration of StructurePlacementTypes.
+ * Since Minecraft 26.3, the {@code STRUCTURE_PLACEMENT} registry holds codecs instead of type instances.
  */
 public class StructurePlacementTypeModuleFabric {
     public static void processEntries() {
@@ -17,7 +18,7 @@ public class StructurePlacementTypeModuleFabric {
     }
 
     private static void register(AutoRegisterField data) {
-        Registry.register(BuiltInRegistries.STRUCTURE_PLACEMENT, data.name(), (StructurePlacementType<?>) data.object());
+        Registry.register(BuiltInRegistries.STRUCTURE_PLACEMENT, data.name(), ((AutoRegisterStructurePlacementType) data.object()).codec());
         data.markProcessed();
     }
 }

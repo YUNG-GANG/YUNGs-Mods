@@ -21,12 +21,13 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 /**
  * A runtime datapack which adds structures replaced with {@link com.yungnickyoung.minecraft.yungsapi.api.world.structure.locate.LocateReplacer}
  * to the {@code c:hidden_from_locator_selection} tag, so that they don't show up in menus for mods such as Explorer's Compass.
  */
-public class LocateReplacerDataPackResources extends AbstractPackResources {
+public class LocateReplacerDataPackResources implements PackResources {
     private static final Identifier TAG_LOCATION = Identifier.fromNamespaceAndPath("c", "tags/worldgen/structure/hidden_from_locator_selection.json");
     private static final String[] TAG_FULL_PATH = Util.make(new ArrayList<String>(), s -> {
         s.add("data");
@@ -42,7 +43,11 @@ public class LocateReplacerDataPackResources extends AbstractPackResources {
             Optional.empty());
 
     protected LocateReplacerDataPackResources() {
-        super(LOCATION_INFO);
+    }
+
+    @Override
+    public PackLocationInfo location() {
+        return LOCATION_INFO;
     }
 
     private TagFile makeTagFile() {
@@ -115,20 +120,26 @@ public class LocateReplacerDataPackResources extends AbstractPackResources {
     public void close() {
     }
 
+    @Override
+    @SuppressWarnings("unchecked")
+    public <T> @Nullable T getMetadataSection(net.minecraft.server.packs.metadata.MetadataSectionType<T> type) {
+        return PackMetadataSection.SERVER_TYPE.equals(type) ? (T) METADATA : null;
+    }
+
     public static class Source implements RepositorySource {
         @Override
         public void loadPacks(Consumer<Pack> consumer) {
             //noinspection resource
             var packResources = new LocateReplacerDataPackResources();
-            var pack = Pack.readMetaAndCreate(packResources.location(), new Pack.ResourcesSupplier() {
+            var pack = Pack.readMetaAndCreate(LOCATION_INFO, new Pack.ResourcesSupplier() {
                 @Override
-                public PackResources openPrimary(PackLocationInfo packLocationInfo) {
+                public PackMetadataResources openMetadata(PackLocationInfo packLocationInfo) {
                     return packResources;
                 }
 
                 @Override
-                public PackResources openFull(PackLocationInfo packLocationInfo, Pack.Metadata metadata) {
-                    return packResources;
+                public Stream<PackResources> openResources(PackLocationInfo packLocationInfo, Pack.Metadata metadata) {
+                    return Stream.of(packResources);
                 }
             }, PackType.SERVER_DATA, new PackSelectionConfig(true, Pack.Position.TOP, true));
             if (pack != null) {
