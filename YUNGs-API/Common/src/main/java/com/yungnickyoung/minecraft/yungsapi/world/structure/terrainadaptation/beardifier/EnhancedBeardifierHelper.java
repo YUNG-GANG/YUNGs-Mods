@@ -2,24 +2,18 @@ package com.yungnickyoung.minecraft.yungsapi.world.structure.terrainadaptation.b
 
 import com.yungnickyoung.minecraft.yungsapi.mixin.BeardifierMixin;
 import com.yungnickyoung.minecraft.yungsapi.mixin.accessor.BeardifierAccessor;
-import com.yungnickyoung.minecraft.yungsapi.mixin.accessor.NoiseChunkAccessor;
 import com.yungnickyoung.minecraft.yungsapi.world.structure.YungJigsawStructure;
 import com.yungnickyoung.minecraft.yungsapi.world.structure.jigsaw.element.YungJigsawPoolElement;
 import com.yungnickyoung.minecraft.yungsapi.world.structure.terrainadaptation.adaptations.EnhancedTerrainAdaptation;
 import com.yungnickyoung.minecraft.yungsapi.world.structure.terrainadaptation.adaptations.NoneAdaptation;
-import com.yungnickyoung.minecraft.yungsapi.world.structure.terrainadaptation.aquiferoverride.AquiferOverride;
-import com.yungnickyoung.minecraft.yungsapi.world.structure.terrainadaptation.aquiferoverride.AquiferOverrideMask;
-import com.yungnickyoung.minecraft.yungsapi.world.structure.terrainadaptation.aquiferoverride.AquiferOverrideMaskSupplier;
-import com.yungnickyoung.minecraft.yungsapi.world.structure.terrainadaptation.aquiferoverride.NoneAquiferOverride;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.Beardifier;
-import net.minecraft.world.level.levelgen.DensityFunction;
-import net.minecraft.world.level.levelgen.NoiseChunk;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
@@ -45,7 +39,7 @@ public class EnhancedBeardifierHelper {
         ObjectList<EnhancedJigsawJunction> enhancedJunctionList = new ObjectArrayList<>(10);
         int chunkMinBlockX = chunkPos.getMinBlockX();
         int chunkMinBlockZ = chunkPos.getMinBlockZ();
-        List<StructureStart> structureStarts = structureManager.startsForStructure(chunkPos, structure -> structure instanceof YungJigsawStructure);
+        List<StructureStart> structureStarts = structureManager.startsForStructure(chunkPos.x(), chunkPos.z(), structure -> structure instanceof YungJigsawStructure);
         for (StructureStart structureStart : structureStarts) {
             EnhancedTerrainAdaptation structureTerrainAdaptation = ((YungJigsawStructure) structureStart.getStructure()).enhancedTerrainAdaptation;
 
@@ -121,24 +115,69 @@ public class EnhancedBeardifierHelper {
             }
         }
 
-        EnhancedBeardifierData enhancedBeardifier = (EnhancedBeardifierData) original;
+        // Vanilla's beardifier may be the shared EMPTY instance (if the chunk contains no structures using vanilla
+        // terrain adaptation). In that case we must not modify it; create a new beardifier instead.
+        Beardifier beardifier = original;
+        if (beardifier == Beardifier.EMPTY) {
+            if (enhancedBeardifierRigidList.isEmpty() && enhancedJunctionList.isEmpty()) {
+                return original;
+            }
+            beardifier = new Beardifier(List.of(), List.of(), computeAffectedBox(null, enhancedBeardifierRigidList, enhancedJunctionList));
+        } else {
+            BoundingBox extendedBox = computeAffectedBox(((BeardifierAccessor) beardifier).getAffectedBox(), enhancedBeardifierRigidList, enhancedJunctionList);
+            ((BeardifierAccessor) beardifier).setAffectedBox(extendedBox);
+        }
+
+        EnhancedBeardifierData enhancedBeardifier = (EnhancedBeardifierData) beardifier;
         enhancedBeardifier.yungsapi_setEnhancedPieces(enhancedBeardifierRigidList);
         enhancedBeardifier.yungsapi_setEnhancedJunctions(enhancedJunctionList);
-        return original;
+        return beardifier;
+    }
+
+    /**
+     * Computes the affected box covering the given vanilla box and all enhanced pieces/junctions.
+     * The vanilla beardifier only samples density values inside its affected box, so the enhanced regions have to be
+     * included here.
+     */
+    private static BoundingBox computeAffectedBox(BoundingBox vanillaBox, List<EnhancedBeardifierRigid> rigids, List<EnhancedJigsawJunction> junctions) {
+        BoundingBox box = vanillaBox;
+
+        for (EnhancedBeardifierRigid rigid : rigids) {
+            EnhancedTerrainAdaptation adaptation = rigid.pieceTerrainAdaptation();
+            int kernelRadius = Math.max(1, adaptation.getKernelRadius());
+
+            // Mirror the padding applied in computeDensity
+            BoundingBox pieceBox = rigid.pieceBoundingBox()
+                    .moved(0, (int) adaptation.getBottomOffset(), 0)
+                    .inflatedBy(adaptation.getPadding().x() + kernelRadius,
+                            adaptation.getPadding().top() + kernelRadius + adaptation.getPadding().bottom(),
+                            adaptation.getPadding().z() + kernelRadius);
+            box = box == null ? pieceBox : BoundingBox.encapsulating(box, pieceBox);
+        }
+
+        for (EnhancedJigsawJunction junction : junctions) {
+            int kernelRadius = Math.max(1, junction.pieceTerrainAdaptation().getKernelRadius());
+            var source = junction.jigsawJunction();
+            BlockPos junctionPos = new BlockPos(source.getSourceX(), source.getSourceGroundY(), source.getSourceZ());
+            BoundingBox junctionBox = new BoundingBox(
+                    junctionPos.getX() - kernelRadius, junctionPos.getY() - kernelRadius, junctionPos.getZ() - kernelRadius,
+                    junctionPos.getX() + kernelRadius, junctionPos.getY() + kernelRadius, junctionPos.getZ() + kernelRadius);
+            box = box == null ? junctionBox : BoundingBox.encapsulating(box, junctionBox);
+        }
+
+        return box == null ? new BoundingBox(BlockPos.ZERO) : box;
     }
 
     /**
      * Computes the updated density value at the given point, accounting for noise contributions from the EnhancedBeardifierData.
-     * @param ctx the density FunctionContext
+     * @param x The block x position
+     * @param y The block y position
+     * @param z The block z position
      * @param density The originally computed vanilla density value at this position
      * @param data The {@link EnhancedBeardifierData} to be used in the computation of the new density value.
      * @return The new density value at the given location, accounting for additional noise contributions.
      */
-    public static double computeDensity(DensityFunction.FunctionContext ctx, double density, EnhancedBeardifierData data) {
-        int x = ctx.blockX();
-        int y = ctx.blockY();
-        int z = ctx.blockZ();
-        AquiferOverride aquiferOverride = NoneAquiferOverride.INSTANCE;
+    public static double computeDensity(int x, int y, int z, double density, EnhancedBeardifierData data) {
 
         var pieceIterator = data.yungsapi_getEnhancedPieceIterator();
         while (pieceIterator != null && pieceIterator.hasNext()) {
@@ -190,9 +229,6 @@ public class EnhancedBeardifierHelper {
             }
 
             density += densityFactor;
-            if (densityFactor != 0 && pieceTerrainAdaptation.getAquiferOverride() != NoneAquiferOverride.INSTANCE) {
-                aquiferOverride = pieceTerrainAdaptation.getAquiferOverride();
-            }
         }
 
         var junctionIterator = data.yungsapi_getEnhancedJunctionIterator();
@@ -216,34 +252,8 @@ public class EnhancedBeardifierHelper {
             ) * 0.4D;
 
             density += densityFactor;
-            if (densityFactor != 0 && pieceTerrainAdaptation.getAquiferOverride() != NoneAquiferOverride.INSTANCE) {
-                aquiferOverride = pieceTerrainAdaptation.getAquiferOverride();
-            }
-        }
-
-        // Set the aquifer override mask for this position if the density was modified and if
-        // the relevant EnhancedTerrainAdaptation specifies that it should override aquifer liquids.
-        if (aquiferOverride != NoneAquiferOverride.INSTANCE) {
-            updateAquiferOverrideMask(data, aquiferOverride, x, y, z);
         }
 
         return density;
-    }
-
-    private static void updateAquiferOverrideMask(EnhancedBeardifierData data, AquiferOverride aquiferOverride, int x, int y, int z) {
-        NoiseChunk noiseChunk = data.yungsapi_getNoiseChunk();
-        NoiseChunkAccessor noiseChunkAccessor = (NoiseChunkAccessor) noiseChunk;
-        AquiferOverrideMaskSupplier aquiferOverrideMaskSupplier = (AquiferOverrideMaskSupplier) noiseChunk;
-
-        int cellHeight = noiseChunkAccessor.getCellHeight();
-        int cellCountY = noiseChunkAccessor.getCellCountY();
-        int cellNoiseMinY = noiseChunkAccessor.getCellNoiseMinY();
-
-        int chunkHeight = cellCountY * cellHeight;
-        int minY = cellNoiseMinY * cellHeight;
-
-        AquiferOverrideMask aquiferOverrideMask = aquiferOverrideMaskSupplier.getOrCreateAquiferOverrideMask(() -> new AquiferOverrideMask(chunkHeight, minY));
-        aquiferOverrideMask.set(x, y, z);
-        aquiferOverrideMask.setAquiferOverride(aquiferOverride);
     }
 }

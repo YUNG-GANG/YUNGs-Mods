@@ -5,9 +5,10 @@ import com.yungnickyoung.minecraft.yungsapi.util.MixinUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.WorldGenRegion;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.VinesFeature;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -15,13 +16,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(VinesFeature.class)
 public class NoVinesInStructuresMixin {
-    @Inject(method = "place", at = @At(value = "HEAD"), cancellable = true)
-    private void yungsapi_noVinesInStructures(FeaturePlaceContext<NoneFeatureConfiguration> context, CallbackInfoReturnable<Boolean> cir) {
-        if (!(context.level() instanceof WorldGenRegion worldGenRegion)) return;
+    @Inject(
+            method = "place(Lnet/minecraft/world/level/WorldGenLevel;Lnet/minecraft/world/level/chunk/ChunkGenerator;Lnet/minecraft/util/RandomSource;Lnet/minecraft/core/BlockPos;)Z",
+            at = @At(value = "HEAD"),
+            cancellable = true
+    )
+    private void yungsapi_noVinesInStructures(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource randomSource, BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
+        if (!(level instanceof WorldGenRegion worldGenRegion)) return;
 
         BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            mutable.set(context.origin()).move(direction);
+            mutable.set(pos).move(direction);
             if (MixinUtils.isPositionInTaggedStructure(worldGenRegion, mutable, TagModule.NO_VINES)) {
                 cir.setReturnValue(false);
             }
